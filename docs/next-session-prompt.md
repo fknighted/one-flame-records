@@ -1,5 +1,9 @@
 > Coordination: [Chief of Staff procedure](../../../Operations/SOPs/chief-of-staff-coordination.md). This project’s current documents own its facts; the root `Delegations/` ledger owns commitments.
 
+## Petttrice Hair Care — November 23, 2026, local only
+
+Frank chose the second cream editorial design for `/haircare`. Confirmed salon offer: adult and kids’ braiding, extensions, washing and blow-drying. Confirmed booking phone: 876-782-2736; address: 5 Creek Street, Montego Bay. The local route has these services, tap-to-call links, directions and a visibly labelled illustrative generated portrait. No prices, hours or WhatsApp support were supplied. [Implementation, checks, imagery and limits](audits/2026-11-23-haircare/report.md). Preview: http://127.0.0.1:3203/haircare . No publication or main push authorized by this work. Existing public-page release hold remains. [Sole work record](../../../Delegations/build-petttrice-hair-care-at-haircare-using-owner-selected-s.md).
+
 ## Public-page design alignment — November 15, 2026, local only
 
 The local candidate aligns six public page openings and the Lounge hero with the approved combined homepage, adds the genuine known-video poster across player uses, and fixes the public confirmation button styling. Existing copy, queries, forms, cards and Fola/Partner/staff identities remain. [Scope, before/after review, checks and limits](audits/2026-11-15-public-consistency/report.md). Local comparison: http://127.0.0.1:3198/. The approved homepage is still live; these further changes are NOT published. Do not push main without publishing authority. [The sole work record](../../../Delegations/match-the-remaining-one-flame-public-pages-to-the-approved-h.md) owns acceptance and continuation.

@@ -1,0 +1,111 @@
+.page {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 32px 24px 0;
+}
+
+.paper {
+  background: var(--color-paper);
+  color: var(--color-black);
+  padding: clamp(24px, 4vw, 52px);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: clamp(28px, 4vw, 56px);
+}
+
+.intro { padding-block: 4px 16px; }
+
+.name, .headline, .sectionTitle, .service h3, .number {
+  font-family: var(--font-poster);
+  font-variation-settings: "opsz" 72;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.name {
+  font-size: clamp(48px, 5.7vw, 78px);
+  line-height: .88;
+  letter-spacing: -.025em;
+}
+
+.tagline { font-size: 16px; line-height: 1.5; margin-top: 18px; }
+.rule { height: 2px; background: var(--color-black); margin-block: 28px 34px; }
+
+.headline {
+  font-size: clamp(62px, 7.8vw, 108px);
+  line-height: .86;
+  letter-spacing: -.025em;
+}
+
+.summary { max-width: 31ch; font-size: 18px; line-height: 1.55; margin-block: 24px; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 14px 22px;
+  background: var(--color-yellow);
+  color: var(--color-black);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button:hover { background: var(--color-black); color: var(--color-paper); }
+.button:focus-visible, .textLink:focus-visible { outline: 3px solid var(--color-red); outline-offset: 5px; }
+.phone { margin-top: 12px; font-size: 14px; }
+.portrait { min-width: 0; margin: 0; display: flex; flex-direction: column; }
+.photo { position: relative; flex: 1; min-height: 520px; background: var(--color-yellow); }
+.photo img { object-fit: cover; object-position: center 28%; }
+.portrait figcaption { padding-top: 10px; font-size: 12px; line-height: 1.5; }
+
+.services, .visit {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: clamp(28px, 4vw, 56px);
+  border-top: 2px solid var(--color-black);
+  margin-top: 42px;
+  padding-top: 36px;
+}
+
+.sectionTitle { font-size: clamp(36px, 4.2vw, 56px); line-height: .95; letter-spacing: -.01em; }
+.sectionIntro p, .visitDetails p { max-width: 33ch; margin-top: 20px; font-size: 16px; line-height: 1.65; }
+.serviceList { margin: 0; padding: 0; list-style: none; }
+.service { display: grid; grid-template-columns: 32px 1fr; gap: 16px; padding-block: 22px; border-bottom: 1px solid var(--color-black); }
+.service:first-child { padding-top: 0; }
+.service:last-child { border-bottom: 0; padding-bottom: 0; }
+.number { font-size: 22px; line-height: 1.25; }
+.service h3 { font-size: 30px; line-height: 1.1; }
+.service p { margin: 8px 0 0; font-size: 15px; line-height: 1.6; max-width: 38ch; }
+.visitDetails address { font-size: 21px; line-height: 1.45; font-style: normal; font-weight: 600; }
+.textLink { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.contact { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 40px 12px; border-bottom: 4px solid var(--color-yellow); }
+.contact p { margin-top: 12px; font-size: 16px; line-height: 1.5; }
+.contact .button:hover { background: var(--color-paper); color: var(--color-black); }
+.contact .button:focus-visible { outline-color: var(--color-yellow); }
+
+@media (max-width: 760px) {
+  .page { padding: 20px 16px 0; }
+  .paper { padding: 24px; }
+  .hero, .services, .visit { grid-template-columns: 1fr; gap: 28px; }
+  .name { font-size: clamp(44px, 11vw, 68px); }
+  .headline { font-size: clamp(62px, 14vw, 94px); }
+  .summary { max-width: 36ch; font-size: 17px; }
+  .photo { min-height: 0; aspect-ratio: 4 / 5; }
+  .services, .visit { margin-top: 30px; padding-top: 30px; }
+  .sectionIntro p, .visitDetails p { max-width: 42ch; }
+  .sectionTitle { font-size: clamp(36px, 7.5vw, 52px); }
+  .contact { align-items: flex-start; flex-direction: column; padding-inline: 8px; }
+}
+
+@media (max-width: 360px) {
+  .paper { padding: 20px; }
+  .button { width: 100%; padding-inline: 14px; font-size: 15px; }
+  .headline { font-size: 60px; }
+}
