@@ -1,5 +1,16 @@
 # Petttrice Hair Care — November 23, 2026
 
+## Current revision — matched to the selected second mockup
+
+Frank rejected the first implementation because it changed the selected layout. Its earlier independent review did not establish visual fidelity and is superseded for design acceptance. The new implementation uses the actual second reference image, `exec-ef425a9d-620b-4963-aad8-d931366ad68a.png`, to restore: simple three-link parent header; large name/tagline and horizontal rule; two-line “Your hair. Your time.” beside a curl portrait; compact lower text with two adjacent braid/washing detail photos; and the black “Start a conversation” contact band. The numbered service list, separate large visit section and shared music newsletter/footer are removed on `/haircare` only. Other routes keep existing shared branding.
+
+Confirmed services, price, phone and address remain. The original mockup’s generic claims were replaced with the confirmed offer. Added starting-price and contact details slightly change text height. The type uses the existing Big Shoulders font, so rendered letterforms are not pixel-identical to the generated mockup. Illustrative photos were reconstructed with the built-in image tool using the exact mockup as reference. This is a faithful composition repair, not a claim of pixel-identical output or renewed owner acceptance.
+
+Current media: `public/haircare/curls-editorial.webp`, `braids-detail.webp`, `washing-detail.webp`. All three are visibly disclosed as illustrative, and do not depict actual customers or work. Their built-in generation prompts asked to extract/reconstruct only (1) the upper-right curly-haired adult Black woman on yellow, preserving identity/pose/composition; (2) the lower-middle braided-crown close-up, partial downturned face and gold earring; (3) the lower-right hair-washing close-up with natural hands and lather. Each prompt forbade UI, text and other images. The old generated braid portrait remains in version history/source but is no longer consumed.
+
+New evidence: `matched-{width}.png` and `matched-checks.json` cover 320,390,768,1280,1440,1920px; visible focus, address link, exact phone links and 640px reflow checked. Node24 types, scoped lint and whitespace pass. No production build, actual calls, customer messages, live publication, screen-reader certification or field-performance claim. Independent visual comparison is recorded separately in `matched-independent-review.md`. Prior evidence below describes the superseded first implementation.
+
+
 Frank selected the second of three image mockups: quiet editorial, cream panels, black display type and yellow accents. He confirmed salon services (adult and kids’ braiding, extensions, washing and blow-drying), 8767822736 and 5 Creek Street in Montego Bay in this chat. These facts are used verbatim in substance. Frank subsequently confirmed prices start at $3,000 and up. The page says “Prices from J$3,000. Call to confirm the price for your style.” Hours, WhatsApp availability and particular braid styles were not supplied or invented.
 
 ## Local result
