@@ -41,6 +41,7 @@
 }
 
 .summary { max-width: 31ch; font-size: 18px; line-height: 1.55; margin-block: 24px; }
+.pricing { margin-bottom: 24px; font-size: 16px; line-height: 1.6; }
 
 .button {
   display: inline-flex;

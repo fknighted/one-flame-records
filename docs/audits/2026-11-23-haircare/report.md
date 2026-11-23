@@ -1,6 +1,6 @@
 # Petttrice Hair Care — November 23, 2026
 
-Frank selected the second of three image mockups: quiet editorial, cream panels, black display type and yellow accents. He confirmed salon services (adult and kids’ braiding, extensions, washing and blow-drying), 8767822736 and 5 Creek Street in Montego Bay in this chat. These facts are used verbatim in substance. Prices, hours, WhatsApp availability and particular braid styles were not supplied or invented.
+Frank selected the second of three image mockups: quiet editorial, cream panels, black display type and yellow accents. He confirmed salon services (adult and kids’ braiding, extensions, washing and blow-drying), 8767822736 and 5 Creek Street in Montego Bay in this chat. These facts are used verbatim in substance. Frank subsequently confirmed prices start at $3,000 and up. The page says “Prices from J$3,000. Call to confirm the price for your style.” Hours, WhatsApp availability and particular braid styles were not supplied or invented.
 
 ## Local result
 
@@ -28,6 +28,10 @@ Independent review: **CONFIRMED** by the separate read-only reviewer; [receipt](
 Final image prompt:
 
 > Create a photorealistic premium beauty editorial portrait for a salon website, no text, no logos. Adult Black woman with beautifully neat long medium-width braids, gently turned three-quarter pose, natural understated makeup, black simple top, authentic skin texture, carefully detailed realistic braid roots, warm studio side lighting, confident calm expression, plain flat warm golden yellow #F2C230 backdrop. Portrait 4:5 composition head and shoulders including complete top of head, face positioned in upper central area with adequate breathing room. This is an illustrative beauty portrait, not depiction of an actual salon customer. No objects, no jewelry distraction, no hands in frame, no watermarks, no advertising claims.
+
+## Price wording follow-up
+
+Owner-supplied starting price added beside booking on November 23. Small scoped copy/CSS change; earlier independent review applies to unchanged layout and behavior. Affected type/lint and desktop/phone rendering checks repeated for the price addition.
 
 ## Source saving
 

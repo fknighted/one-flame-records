@@ -2,7 +2,7 @@
 
 ## Petttrice Hair Care — November 23, 2026, local only
 
-Frank chose the second cream editorial design for `/haircare`. Confirmed salon offer: adult and kids’ braiding, extensions, washing and blow-drying. Confirmed booking phone: 876-782-2736; address: 5 Creek Street, Montego Bay. The local route has these services, tap-to-call links, directions and a visibly labelled illustrative generated portrait. No prices, hours or WhatsApp support were supplied. [Implementation, checks, imagery and limits](audits/2026-11-23-haircare/report.md). Preview: http://127.0.0.1:3203/haircare . No publication or main push authorized by this work. Existing public-page release hold remains. [Sole work record](../../../Delegations/build-petttrice-hair-care-at-haircare-using-owner-selected-s.md).
+Frank chose the second cream editorial design for `/haircare`. Confirmed salon offer: adult and kids’ braiding, extensions, washing and blow-drying. Confirmed booking phone: 876-782-2736; address: 5 Creek Street, Montego Bay. The local route has these services, tap-to-call links, directions and a visibly labelled illustrative generated portrait. Frank subsequently confirmed prices start at J$3,000; the price and a call-for-quote note are now beside booking. Hours and WhatsApp support were not supplied. [Implementation, checks, imagery and limits](audits/2026-11-23-haircare/report.md). Preview: http://127.0.0.1:3203/haircare . No publication or main push authorized by this work. Existing public-page release hold remains. [Sole work record](../../../Delegations/build-petttrice-hair-care-at-haircare-using-owner-selected-s.md).
 
 ## Public-page design alignment — November 15, 2026, local only
 

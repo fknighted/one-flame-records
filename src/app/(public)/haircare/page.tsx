@@ -33,6 +33,7 @@ export default function HaircarePage() {
               Adult and kids’ braiding, extensions, washing and blow-drying
               in the heart of Montego Bay.
             </p>
+            <p className={styles.pricing}><strong>Prices from J$3,000.</strong><br />Call to confirm the price for your style.</p>
             <a className={styles.button} href={phone}>Call for an appointment</a>
             <p className={styles.phone}>876-782-2736</p>
           </div>
