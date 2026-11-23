@@ -25,53 +25,81 @@ export default function HaircarePage() {
         </nav>
       </header>
 
-      <div className={styles.paper}>
-        <section className={styles.hero} aria-labelledby="haircare-title">
-          <div className={styles.intro}>
-            <h1 id="haircare-title" className={styles.name}>Petttrice <br />Hair Care.</h1>
-            <p className={styles.tagline}>Care with time for you.</p>
-            <div className={styles.rule} />
-            <h2 className={styles.headline}><span>Your hair.</span><span>Your time.</span></h2>
-            <p className={styles.summary}>Adult and kids’ braiding, extensions, washing and blow-drying.</p>
-            <p className={styles.pricing}>Prices from J$3,000.</p>
-            <a className={styles.button} href={phone}>Ask about an appointment</a>
-          </div>
-          <div className={styles.portrait}>
+      <h1 className={styles.name}>Petttrice Hair Care</h1>
+
+      <section className={styles.hero} aria-labelledby="haircare-headline">
+        <h2 id="haircare-headline" className={styles.headline}>
+          <span>Find your</span><span>next look.</span>
+        </h2>
+        <div className={styles.intro}>
+          <p className={styles.summary}>Adult and kids’ braiding, extensions, washing and blow-drying.</p>
+          <p className={styles.pricing}>Prices from J$3,000.</p>
+          <a className={styles.button} href={phone}>Ask about a style</a>
+        </div>
+      </section>
+
+      <section className={styles.gallery} aria-label="Hairstyle inspiration">
+        <figure className={styles.tallFigure}>
+          <div className={styles.tallPhoto}>
             <Image
-              src="/haircare/curls-editorial.webp"
-              alt="Illustrative portrait of a woman with natural curls"
+              src="/haircare/gallery-braids.webp"
+              alt="Illustrative braided hairstyle on a red background"
               fill
               priority
-              sizes="(max-width: 760px) calc(100vw - 80px), (max-width: 1280px) 50vw, 600px"
+              sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1280px) 35vw, 430px"
             />
           </div>
-        </section>
+          <figcaption>Braids</figcaption>
+        </figure>
 
-        <section id="services" className={styles.services} aria-labelledby="services-title">
-          <div className={styles.sectionIntro}>
-            <h2 id="services-title" className={styles.sectionTitle}>A little care. <br />A fresh start.</h2>
-            <p>Adult and kids’ braiding, extensions, washing and blow-drying. Call to confirm the price for your style.</p>
-          </div>
-          <div className={styles.details}>
-            <div className={styles.detailPhoto}>
-              <Image src="/haircare/braids-detail.webp" alt="Illustrative close-up of neatly braided hair" fill sizes="(max-width: 760px) 40vw, 300px" />
+        <figure className={styles.centerFigure}>
+          <div className={styles.centerPhotos}>
+            <div className={styles.naturalPhoto}>
+              <Image
+                src="/haircare/gallery-natural.webp"
+                alt="Illustrative portrait of voluminous natural curls on yellow"
+                fill
+                priority
+                sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1280px) 31vw, 380px"
+              />
             </div>
-            <div className={styles.detailPhoto}>
-              <Image src="/haircare/washing-detail.webp" alt="Illustrative close-up of curly hair being washed" fill sizes="(max-width: 760px) 40vw, 300px" />
+            <div className={styles.textureLabel}>Natural texture</div>
+            <div className={styles.curlPhoto}>
+              <Image
+                src="/haircare/gallery-curls.webp"
+                alt="Illustrative side portrait showing short natural curls"
+                fill
+                sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1280px) 31vw, 380px"
+              />
             </div>
           </div>
-        </section>
-        <p className={styles.imageNote}>Style inspiration. Images are illustrative.</p>
-      </div>
+          <figcaption>Curls</figcaption>
+        </figure>
+
+        <figure className={styles.tallFigure}>
+          <div className={styles.tallPhoto}>
+            <Image
+              src="/haircare/gallery-twists.webp"
+              alt="Illustrative twist updo on a yellow background"
+              fill
+              priority
+              sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1280px) 31vw, 380px"
+            />
+          </div>
+          <figcaption>Twists</figcaption>
+        </figure>
+      </section>
 
       <section id="haircare-contact" className={styles.contact} aria-labelledby="contact-title">
         <div>
-          <h2 id="contact-title" className={styles.contactTitle}>Start a conversation.</h2>
-          <address>5 Creek Street, Montego Bay <span aria-hidden="true">·</span> <span className={styles.phone}>876-782-2736</span></address>
+          <h2 id="contact-title" className={styles.contactTitle}>Let’s plan your look.</h2>
+          <p>Tell us about the style you have in mind and start a hair-care enquiry.</p>
+          <address>5 Creek Street, Montego Bay <span aria-hidden="true">·</span> <a href={phone}>876-782-2736</a></address>
           <a href={directions} className={styles.directions}>Get directions</a>
         </div>
         <a className={styles.button} href={phone}>Get in touch</a>
       </section>
+      <p className={styles.imageNote}>Style inspiration. Images are illustrative. Call to confirm the price for your style.</p>
     </div>
   );
 }

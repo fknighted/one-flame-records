@@ -1,4 +1,6 @@
-# Petttrice Hair Care — November 23, 2026
+# Petttrice Hair Care — earlier implementation history
+
+**Superseded:** Frank supplied the actual desired gallery screenshot. [Current gallery implementation and evidence](gallery-report.md). Earlier references to the selected cream editorial design below were mistaken and are preserved as history, not current design authority.
 
 ## Current revision — matched to the selected second mockup
 
