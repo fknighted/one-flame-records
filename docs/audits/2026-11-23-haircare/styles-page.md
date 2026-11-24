@@ -1,4 +1,6 @@
-# Separate family hairstyle picture page — November 23, 2026
+# Separate family hairstyle picture page — historical initial version
+
+Frank subsequently clarified that this should be a full page with header and information. [Current full-page report](family-page-report.md). The collage and generation prompt below remain valid.
 
 Frank requested a separate hair-care page that just has a picture of different styles, mostly braids, for men, women and children. Added `/haircare/styles` without changing the existing `/haircare` design. The route shows one 12-panel collage with a small illustrative caption/back link, no shared music header/footer or other sales sections. Exact route is excluded in the existing branding wrapper and included in the sitemap. Page has an accessible heading/description and responsive image with reserved dimensions. The new collage is `public/haircare/family-style-collage.webp` (1086×1448, 257,624 bytes); source was made with the built-in image tool. It is illustrative, not actual salon work or customers.
 

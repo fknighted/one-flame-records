@@ -2,7 +2,7 @@
 
 ## Petttrice Hair Care — November 23, 2026, local only
 
-Frank also requested a separate picture-only style page: `/haircare/styles` now shows a single 12-panel illustrative collage, mostly braids, with men, women and children. Existing main hair-care design stays unchanged. [Separate page, image prompt and checks](audits/2026-11-23-haircare/styles-page.md).
+Frank clarified that `/haircare/styles` should be a full page, keeping the 12-look family collage. It now includes a Petttrice header/navigation, family braiding introduction, services, from J$3,000 pricing, phone booking, Creek Street address/directions and footer. The original `/haircare` gallery page remains unchanged. [Full-page result and checks](audits/2026-11-23-haircare/family-page-report.md). [Sole work record](../../../Delegations/turn-separate-hairstyle-collage-into-a-complete-petttrice-ha.md).
 
 Frank supplied the exact desired screenshot after rejecting the cream editorial interpretation. The selected design is **FIND YOUR NEXT LOOK**: black gallery page, cream name strip, red braids left, two curl photos center, yellow twists right, cream LET’S PLAN YOUR LOOK contact panel. The screenshot, saved locally as `docs/audits/2026-11-23-haircare/owner-gallery-reference.png`, overrides earlier option-number assumptions and earlier visual-acceptance claims. Current implementation follows that gallery reference, not the cream editorial version.
 
