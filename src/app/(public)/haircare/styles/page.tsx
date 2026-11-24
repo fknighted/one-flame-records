@@ -4,7 +4,8 @@ import Link from "next/link";
 import styles from "./styles.module.css";
 
 export const metadata: Metadata = {
-  title: "Family hair care — Petttrice Hair Care",
+  title: { absolute: "Family hair care — Petttrice Hair Care" },
+  openGraph: { siteName: "Petttrice Hair Care", title: "Family hair care — Petttrice Hair Care" },
   description:
     "Braiding for adults and children, extensions, washing and blow-drying at Petttrice Hair Care. Prices from J$3,000. Visit 5 Creek Street, Montego Bay or call 876-782-2736.",
   alternates: { canonical: "/haircare/styles" },
@@ -23,7 +24,7 @@ export default function HaircareStylesPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Link href="/haircare" className={styles.brand}>Petttrice Hair Care</Link>
+        <Link href="/haircare/styles" className={styles.brand}>Petttrice Hair Care</Link>
         <nav aria-label="Petttrice Hair Care">
           <a href="#services">Services</a>
           <a href="#styles">Styles</a>
@@ -86,7 +87,6 @@ export default function HaircareStylesPage() {
 
       <footer className={styles.footer}>
         <span>Petttrice Hair Care · Montego Bay</span>
-        <Link href="/">One Flame Records</Link>
       </footer>
     </div>
   );

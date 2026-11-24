@@ -28,3 +28,7 @@ Shared prompt: “Extract/reconstruct the specified single illustrative beauty p
 ## Source and release boundary
 
 Scoped local source commit: `fix: use owner-supplied haircare gallery design`. No remote push: owner-controlled public origin has production connected to main and no established safe non-deploying destination. GitHub coverage therefore remains incomplete for this candidate. Local source saving does not authorize release; earlier public-consistency holds remain. The sole root ledger is `build-petttrice-hair-care-at-haircare-using-owner-selected-s`.
+
+## Petttrice-only branding follow-up
+
+Frank requested removing One Flame Records from both hair-care pages. Removed the family-page footer link, changed gallery header/home links to Petttrice, and overrode inherited browser-title and Open Graph site names on both routes. No site-wide metadata or other routes changed. Node24 types/scoped lint and phone/desktop checks cover both routes; no visible One Flame text, inherited title suffix or root links remain. Small reversible content change, with earlier review retained for unchanged layout. Local checkpoint only; no push or publication.

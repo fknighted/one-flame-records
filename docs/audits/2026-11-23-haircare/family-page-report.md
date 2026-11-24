@@ -11,3 +11,7 @@ Node24 types, scoped lint and whitespace passed. Browser checks at 320,390,768,1
 Phone calls, map-pin accuracy, screen-reader use, production build, deployed behavior and field performance were not verified. No production deployment or remote push: main is production-connected and no established non-deploying remote destination is available. Scoped local source checkpoint: `feat: complete family haircare page with salon information`.
 
 The sole work record is `/Users/frankknight/Claude OS/Delegations/turn-separate-hairstyle-collage-into-a-complete-petttrice-ha.md`. Earlier picture-only notes describe the superseded version.
+
+## Petttrice-only branding follow-up
+
+Frank requested removing One Flame Records from both hair-care pages. Removed the family-page footer link, changed gallery header/home links to Petttrice, and overrode inherited browser-title and Open Graph site names on both routes. No site-wide metadata or other routes changed. Node24 types/scoped lint and phone/desktop checks cover both routes; no visible One Flame text, inherited title suffix or root links remain. Small reversible content change, with earlier review retained for unchanged layout. Local checkpoint only; no push or publication.
