@@ -1,5 +1,9 @@
 > Coordination: [Chief of Staff procedure](../../../Operations/SOPs/chief-of-staff-coordination.md). This project’s current documents own its facts; the root `Delegations/` ledger owns commitments.
 
+## Petttrice pages published — November 23, 2026
+
+Both Petttrice pages are live at `https://www.oneflamerecords.com/haircare` and `/haircare/styles`. Runtime source71d9cd72 is saved in owner GitHub; Vercel READY production build and full GitHub checks passed. A different reviewer confirmed actual phone/desktop designs, loaded images, facts/contact targets and no One Flame body/title/share-site wording. The unrelated local main-navigation change is excluded. [Release and limits](audits/2026-11-23-haircare-release/report.md). The sole [release work record](../../../Delegations/publish-the-approved-petttrice-hair-care-pages-and-verify-li.md) owns final serving identity. Earlier local-only haircare notes are history; other holds remain.
+
 ## Petttrice Hair Care — November 23, 2026, local only
 
 Frank requested removal of One Flame Records from **both** hair-care pages. Both now use Petttrice-only visible branding, absolute browser titles and share-site names; brand/home links stay within the hair-care pages. No publication.
