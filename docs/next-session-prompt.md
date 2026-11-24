@@ -2,6 +2,8 @@
 
 ## Petttrice Hair Care — November 23, 2026, local only
 
+Frank also requested a separate picture-only style page: `/haircare/styles` now shows a single 12-panel illustrative collage, mostly braids, with men, women and children. Existing main hair-care design stays unchanged. [Separate page, image prompt and checks](audits/2026-11-23-haircare/styles-page.md).
+
 Frank supplied the exact desired screenshot after rejecting the cream editorial interpretation. The selected design is **FIND YOUR NEXT LOOK**: black gallery page, cream name strip, red braids left, two curl photos center, yellow twists right, cream LET’S PLAN YOUR LOOK contact panel. The screenshot, saved locally as `docs/audits/2026-11-23-haircare/owner-gallery-reference.png`, overrides earlier option-number assumptions and earlier visual-acceptance claims. Current implementation follows that gallery reference, not the cream editorial version.
 
 Confirmed services: adult/kids braiding, extensions, washing/blow-drying. Prices from J$3,000. Booking: 876-782-2736. Address: 5 Creek Street, Montego Bay. Four illustrative images reconstructed from the reference are clearly disclosed. Social profiles remain uncreated and postponed. [Current gallery report and checks](audits/2026-11-23-haircare/gallery-report.md). Preview: http://127.0.0.1:3203/haircare . No publishing or main push authorized. [Sole work record](../../../Delegations/build-petttrice-hair-care-at-haircare-using-owner-selected-s.md).
