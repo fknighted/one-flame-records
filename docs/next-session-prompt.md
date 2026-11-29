@@ -1,5 +1,9 @@
 > Coordination: [Chief of Staff procedure](../../../Operations/SOPs/chief-of-staff-coordination.md). This project’s current documents own its facts; the root `Delegations/` ledger owns commitments.
 
+## Flames Partner menu change live — November 29, 2026
+
+The public One Flame desktop and phone menus no longer show Flames Partner. The [direct programme page](https://www.oneflamerecords.com/flames-partner) still loads. The production release `39d7de3d` removes one entry from the shared menu. The GitHub checks passed, and Vercel confirmed the exact commit is serving the public domain.
+
 ## Petttrice pages published — November 23, 2026
 
 Both Petttrice pages are live at `https://www.oneflamerecords.com/haircare` and `/haircare/styles`. Runtime source71d9cd72 is saved in owner GitHub; Vercel READY production build and full GitHub checks passed. A different reviewer confirmed actual phone/desktop designs, loaded images, facts/contact targets and no One Flame body/title/share-site wording. The unrelated local main-navigation change is excluded. [Release and limits](audits/2026-11-23-haircare-release/report.md). The sole [release work record](../../../Delegations/publish-the-approved-petttrice-hair-care-pages-and-verify-li.md) owns final serving identity. Earlier local-only haircare notes are history; other holds remain.
