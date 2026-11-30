@@ -19,7 +19,7 @@ sources:
   - Owner confirmation (Frank), 2026-10-05 — label handles; About-page timeline
     not true
 reviewed: 2026-11-03
-review_scope: November3 focused local source correction; original verified date retained; no fresh live transaction or hosted knowledge update
+review_scope: November3 focused local source correction; original verified date retained; no fresh live transaction or hosted knowledge update November29 origin/released-source check only; former two-week reply aim removed; no response deadline or signing outcome promised. Earlier verification scope retained; no hosted update or generated reply. See _sources.md.
 ---
 
 ## Short answer
@@ -32,7 +32,7 @@ Each answer below has a fuller version in its own document — follow the links 
 
 ## Common questions
 
-**How do I get signed?** Message the label through the contact page, choose "Artist submission", and include a short bio and links to your best work. They aim to reply within two weeks. See [[signing-and-submissions]].
+**How do I get signed?** Message the label through the contact page, choose "Artist submission", and include a short bio and links to your best work. Submission does not guarantee a response or signing offer; no response deadline is published. See [[signing-and-submissions]].
 
 **Where can I listen to One Flame music?** The Videos page has the label's published videos, and some artist pages carry audio the artist has made public. Use the current Releases page for the discography; the earlier empty listing was an August observation. See [[releases-and-videos]].
 

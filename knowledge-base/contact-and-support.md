@@ -29,7 +29,7 @@ sources:
   - Owner confirmation (Frank), 2026-10-05 — label handles; About-page timeline
     not true
 reviewed: 2026-11-03
-review_scope: November3 focused local source correction; original verified date retained; no fresh live transaction or hosted knowledge update
+review_scope: November3 focused local source correction; original verified date retained; no fresh live transaction or hosted knowledge update November29 origin/released-source check only; former two-week reply aim removed; no response deadline or signing outcome promised. Earlier verification scope retained; no hosted update or generated reply. See _sources.md.
 ---
 
 ## Short answer
@@ -53,7 +53,7 @@ The form's own note reads: "For press, sync licensing, or artist submissions —
 
 **Newsletter.** The public "Stay in the loop" box requests a confirmation email. Open its secure link and press Confirm subscription within 24 hours to activate or reactivate newsletter consent; opening the page alone does not subscribe you; submitting an address or a quiet response alone does not prove subscription or email delivery. Confirmed subscribers can receive releases, events and label news. To stop receiving it, use the unsubscribe link in any email the label sends, or email the address above. Use the secure unsubscribe link sent to your email and confirm there. An older email-only link can request a fresh secure link; entering an address alone does not complete the unsubscribe.
 
-**Response time.** The only response time the label publishes is for artist submissions: they aim to get back within two weeks. See [[signing-and-submissions]].
+**Response time.** No response deadline is published. Artist submissions do not guarantee a response or signing offer. See [[signing-and-submissions]].
 
 ## Common questions
 
@@ -71,4 +71,4 @@ Escalate anything the contact form cannot carry: an urgent matter, a legal notic
 
 - Do not give a phone number, WhatsApp number, street address, or opening hours. None are published.
 - Do not give a personal email address for any member of staff.
-- Do not promise a response time for general enquiries, press or licensing. Only artist submissions have a published aim.
+- Do not promise a response time for general enquiries, press, licensing or artist submissions.

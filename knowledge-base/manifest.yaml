@@ -7,7 +7,7 @@ source_project: Projects/one flame app
 generated: 2026-08-11
 reviewed: 2026-11-03
 schema: Templates/knowledge-base-conventions.md
-review_scope: November3 local customer-corpus/source comparison with retained release evidence; original verification dates retained. No hosted ingestion, live catalog query, generated answer or customer transaction.
+review_scope: November3 local customer-corpus/source comparison with retained release evidence; original verification dates retained. No hosted ingestion, live catalog query, generated answer or customer transaction. November29 focused submission-response check removes the former two-week reply aim; no response deadline or signing outcome promised. External hosted consumption unchecked.
 notes: Label, artist saved-media portal, operating physical Lounge and the October27 Fola Village page. AI Studio/video requests and
   gamer accounts are retired. Catalogue totals are dated observations; ask the venue about current
   hours and availability.
@@ -200,8 +200,8 @@ files:
       - artists
     summary: Send a message through the contact page on the website, choosing "Artist submission" as the
       reason, and include a short bio, a description of your sound, and links to your best work. No
-      attachments are needed at that stage. The label says every submission is listened to by the
-      team and that they aim to get back to you within two weeks. If the music fits, the next step
+      attachments are needed at that stage. The label team reviews submissions; sending music does not guarantee a response or signing
+      offer, and no response deadline is published. If the music fits, the next step
       is a call — not paperwork.
   - slug: troubleshooting
     title: Troubleshooting
