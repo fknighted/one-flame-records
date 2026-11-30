@@ -24,7 +24,7 @@ export default function HaircareStylesPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Link href="/haircare/styles" className={styles.brand}>Petttrice Hair Care</Link>
+        <Link href="/haircare" className={styles.brand}>Petttrice Hair Care</Link>
         <nav aria-label="Petttrice Hair Care">
           <a href="#services">Services</a>
           <a href="#styles">Styles</a>
