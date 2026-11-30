@@ -1,5 +1,9 @@
 > Coordination: [Chief of Staff procedure](../../../Operations/SOPs/chief-of-staff-coordination.md). This project’s current documents own its facts; the root `Delegations/` ledger owns commitments.
 
+## Petttrice navigation repaired — November 29, 2026
+
+Frank approved publishing the link fix. Production runtime `772bb592` now connects `/haircare` → Hair care → `/haircare/styles`, with the family page brand returning home. Actual browser clicks in both directions passed; separate reviewer independently checked published destinations/content. Exact source is saved in owner GitHub and existing host deployment is READY. [Release evidence](audits/2026-11-29-haircare-navigation/report.md). No design or unrelated navigation changes.
+
 ## Flames Partner menu change live — November 29, 2026
 
 The public One Flame desktop and phone menus no longer show Flames Partner. The [direct programme page](https://www.oneflamerecords.com/flames-partner) still loads. The production release `39d7de3d` removes one entry from the shared menu. The GitHub checks passed, and Vercel confirmed the exact commit is serving the public domain.
