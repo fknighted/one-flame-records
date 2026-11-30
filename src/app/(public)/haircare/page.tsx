@@ -20,8 +20,8 @@ export default function HaircarePage() {
       <header className={styles.header}>
         <Link href="/haircare" className={styles.parentBrand}>Petttrice Hair Care</Link>
         <nav aria-label="Hair care">
-          <Link href="/haircare">Home</Link>
-          <Link href="/haircare" aria-current="page">Hair care</Link>
+          <Link href="/haircare" aria-current="page">Home</Link>
+          <Link href="/haircare/styles">Hair care</Link>
           <a href="#haircare-contact">Contact</a>
         </nav>
       </header>
