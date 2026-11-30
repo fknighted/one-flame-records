@@ -1,57 +1,57 @@
 import { createServiceClient } from "@/lib/supabase/server";
-import { requireBarStaff } from "@/lib/auth";
-import { jamaicaMidnight, jamaicaTime, formatJmd } from "@/lib/bar/pos";
+import { requireBarAccess } from "@/lib/business";
+import { jamaicaTime } from "@/lib/bar/pos";
+import { currentTradingDate, periodBounds } from "@/lib/trading-day";
 import StartSessionForm from "./StartSessionForm";
 import EndSessionButton from "./EndSessionButton";
 import SessionTimer from "./SessionTimer";
 
 export default async function SessionsPage() {
-  await requireBarStaff();
+  const { business } = await requireBarAccess();
+  if (!business.allowsGaming) {
+    return (
+      <div className="studio-empty max-w-lg">
+        <p className="studio-empty-title">No gaming at {business.name}</p>
+        <p className="text-[15px] text-muted">Game sessions are only run where gaming is offered.</p>
+      </div>
+    );
+  }
   const supabase = createServiceClient();
 
-  const todayStart = jamaicaMidnight();
-
-  // Week start: last Monday Jamaica time (use UTC offset -5h)
-  const weekStart = new Date(todayStart);
-  const dayOfWeek = weekStart.getDay(); // 0=Sun, 1=Mon ...
-  weekStart.setDate(weekStart.getDate() - ((dayOfWeek + 6) % 7));
-
-  // Month start: 1st of current month in Jamaica time
-  const monthStart = new Date(todayStart);
-  monthStart.setDate(1);
+  // Stage 4: this bar's trading day (5 a.m. to 5 a.m.), Monday–Sunday week and
+  // calendar month. Gaming money is counted once, through the Game Time line
+  // on the paid tab, so sessions are shown as counts here, never as money.
+  const today = currentTradingDate(business.dayEndHour);
+  const [dayB, weekB, monthB] = (["day", "week", "month"] as const).map((p) => periodBounds(p, today, business.dayEndHour));
+  const ended = (b: { start: Date; end: Date }) => supabase
+    .from("game_sessions")
+    .select("id", { count: "exact", head: true })
+    .eq("business_id", business.id)
+    .gte("ended_at", b.start.toISOString())
+    .lt("ended_at", b.end.toISOString());
 
   const [
     { data: activeSessions },
     { data: todaySessions },
-    { data: weekSessions },
-    { data: monthSessions },
+    { count: weekCount },
+    { count: monthCount },
   ] = await Promise.all([
     supabase
       .from("game_sessions")
       .select("id, started_at, station, duration_type, price_jmd")
+      .eq("business_id", business.id)
       .is("ended_at", null)
       .order("started_at"),
     supabase
       .from("game_sessions")
-      .select("id, started_at, ended_at, duration_type, price_jmd, station")
-      .not("ended_at", "is", null)
-      .gte("ended_at", todayStart.toISOString())
+      .select("id, started_at, ended_at, duration_type, station")
+      .eq("business_id", business.id)
+      .gte("ended_at", dayB.start.toISOString())
+      .lt("ended_at", dayB.end.toISOString())
       .order("ended_at", { ascending: false }),
-    supabase
-      .from("game_sessions")
-      .select("price_jmd")
-      .not("ended_at", "is", null)
-      .gte("ended_at", weekStart.toISOString()),
-    supabase
-      .from("game_sessions")
-      .select("price_jmd")
-      .not("ended_at", "is", null)
-      .gte("ended_at", monthStart.toISOString()),
+    ended(weekB),
+    ended(monthB),
   ]);
-
-  const todayRevenue = (todaySessions ?? []).reduce((s, r) => s + (r.price_jmd ?? 0), 0);
-  const weekRevenue  = (weekSessions  ?? []).reduce((s, r) => s + (r.price_jmd ?? 0), 0);
-  const monthRevenue = (monthSessions ?? []).reduce((s, r) => s + (r.price_jmd ?? 0), 0);
 
   // Shape active sessions for the client-side timer
   const timerSessions = (activeSessions ?? []).map(s => ({
@@ -68,21 +68,21 @@ export default async function SessionsPage() {
         <h1 className="studio-page-title">Game Sessions</h1>
       </div>
 
-      {/* Revenue summary */}
+      {/* Session counts — not money. The money is in each paid tab's Game Time line. */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        <div className="studio-stat">
-          <p className="studio-stat-label">Today</p>
-          <p className="studio-stat-value is-money text-[32px]">{formatJmd(todayRevenue)}</p>
-        </div>
-        <div className="studio-stat">
-          <p className="studio-stat-label">This Week</p>
-          <p className="studio-stat-value is-money text-[32px]">{formatJmd(weekRevenue)}</p>
-        </div>
-        <div className="studio-stat">
-          <p className="studio-stat-label">This Month</p>
-          <p className="studio-stat-value is-money text-[32px]">{formatJmd(monthRevenue)}</p>
-        </div>
+        {[
+          { label: "Finished today", value: todaySessions?.length ?? 0 },
+          { label: "This week (Mon–Sun)", value: weekCount ?? 0 },
+          { label: "This month", value: monthCount ?? 0 },
+        ].map((c) => (
+          <div key={c.label} className="studio-stat">
+            <p className="studio-stat-label">{c.label}</p>
+            <p className="studio-stat-value text-[32px]">{c.value}</p>
+            <p className="text-[13px] text-muted">sessions</p>
+          </div>
+        ))}
       </div>
+      <p className="-mt-3 studio-hint">Charge game time on the customer&apos;s tab. Money is counted once, when the tab is paid, not from these sessions.</p>
 
       {/* Active sessions — live countdown timer */}
       <section>
@@ -121,11 +121,6 @@ export default async function SessionsPage() {
           <h2 className="studio-label">
             Completed Today ({todaySessions?.length ?? 0})
           </h2>
-          {todayRevenue > 0 && (
-            <span className="studio-money">
-              {formatJmd(todayRevenue)}
-            </span>
-          )}
         </div>
 
         {!todaySessions?.length ? (
@@ -140,7 +135,7 @@ export default async function SessionsPage() {
                   <th>Station</th>
                   <th className="is-num">Start</th>
                   <th className="is-num">End</th>
-                  <th className="is-num">Price</th>
+                  <th>Length</th>
                 </tr>
               </thead>
               <tbody>
@@ -149,18 +144,10 @@ export default async function SessionsPage() {
                     <td className="text-muted">{s.station ?? "—"}</td>
                     <td className="is-num studio-figures text-muted">{jamaicaTime(s.started_at)}</td>
                     <td className="is-num studio-figures text-muted">{s.ended_at ? jamaicaTime(s.ended_at) : "—"}</td>
-                    <td className="is-num">
-                      {s.price_jmd ? <span className="studio-money">{formatJmd(s.price_jmd)}</span> : <span className="text-muted">—</span>}
-                    </td>
+                    <td className="text-muted">{s.duration_type ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
-              <tfoot>
-                <tr>
-                  <td colSpan={3} className="px-4 py-3 text-[13px] font-semibold text-muted border-t border-line">Day Total</td>
-                  <td className="is-num px-4 py-3 border-t border-line"><span className="studio-money">{formatJmd(todayRevenue)}</span></td>
-                </tr>
-              </tfoot>
             </table>
           </div>
         )}

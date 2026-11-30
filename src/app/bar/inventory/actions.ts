@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
-import { requireBarStaff, currentUserId } from "@/lib/auth";
+import { requireBusinessAccess } from "@/lib/business";
 import { applyStockPurchase } from "@/lib/bar/inventory";
 
 export type ActionState = { error: string } | { ok: string } | null;
@@ -29,20 +29,18 @@ export async function addStock(
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
-  await requireBarStaff();
-
   const itemId = formData.get("item_id") as string;
   if (!itemId) return { error: "Invalid request." };
 
   const supabase = createServiceClient();
   const { data: item } = await supabase
     .from("pos_items")
-    .select("id, name, bottle_group, bottle_yield")
+    .select("id, name, bottle_group, bottle_yield, business_id")
     .eq("id", itemId)
     .single();
   if (!item) return { error: "Item not found." };
-
-  const addedBy = await currentUserId();
+  // Restocking needs access to the item's own business.
+  const { userId: addedBy } = await requireBusinessAccess(item.business_id);
   const isBottle = !!item.bottle_yield;
   // Yield (units per bottle) is editable at add-time — 750ml vs 1L pour a
   // different number of shots. Fall back to the item's stored default.

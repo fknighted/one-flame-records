@@ -1,7 +1,12 @@
 import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
 import { createServiceClient } from "@/lib/supabase/server";
-import { formatJmd, jamaicaMidnight, jamaicaTime, jamaicaDateTime } from "@/lib/bar/pos";
+import { formatJmd, jamaicaTime, jamaicaDateTime } from "@/lib/bar/pos";
+import { getBusinessReport } from "@/lib/cash-data";
+import { currentTradingDate, periodBounds } from "@/lib/trading-day";
+import AdminBarPicker from "@/components/AdminBarPicker";
+import { getAdminBar } from "@/lib/business";
+import { adminBarHref } from "@/lib/business-choice";
 
 const STATUS_LABELS: Record<string, string> = {
   open:   "Open",
@@ -10,30 +15,35 @@ const STATUS_LABELS: Record<string, string> = {
   voided: "Voided",
 };
 
-export default async function BarOverviewPage() {
+export default async function BarOverviewPage({ searchParams }: { searchParams: Promise<{ bar?: string }> }) {
+  const { bar } = await searchParams;
+  const { business, bars } = await getAdminBar(bar);
   const supabase = createServiceClient();
+  const B = business.id;
 
-  const todayStart  = jamaicaMidnight();
-  const weekStart   = jamaicaMidnight(7);
-  const monthStart  = jamaicaMidnight(30);
+  // Stage 4: one trading day per bar (5 a.m. to just before 5 a.m. Jamaica
+  // time), Monday–Sunday weeks and calendar months built from those days.
+  // Money counts by payment time (closed_at), never by when a tab was opened.
+  const today = currentTradingDate(business.dayEndHour);
+  const todayBounds = periodBounds("day", today, business.dayEndHour);
+  const todayStartIso = todayBounds.start.toISOString();
 
   const [
     { data: todayAllTabs, error: e1 },
     { data: openTabs,      error: e2 },
-    { data: weekClosed,    error: e3 },
-    { data: monthClosed,   error: e4 },
     { count: totalItems },
     { count: activeSessions },
     { data: todayVoids },
+    reportResults,
   ] = await Promise.all([
-    supabase.from("pos_tabs").select("id, name, total_jmd, status, created_at").gte("created_at", todayStart.toISOString()).order("created_at", { ascending: false }),
+    // Tabs settled (paid, given free or voided) in today's trading day.
+    supabase.from("pos_tabs").select("id, name, total_jmd, status, payment_method, created_at, closed_at").eq("business_id", B).in("status", ["closed", "voided"]).gte("closed_at", todayStartIso).lt("closed_at", todayBounds.end.toISOString()).order("closed_at", { ascending: false }),
     // All still-open / away (customer left, unpaid) tabs — outstanding money, regardless of day.
-    supabase.from("pos_tabs").select("id, name, total_jmd, status, created_at").in("status", ["open", "away"]).order("created_at", { ascending: true }),
-    supabase.from("pos_tabs").select("id, total_jmd").eq("status", "closed").gte("closed_at", weekStart.toISOString()),
-    supabase.from("pos_tabs").select("id, total_jmd").eq("status", "closed").gte("closed_at", monthStart.toISOString()),
-    supabase.from("pos_items").select("id", { count: "exact", head: true }).eq("is_active", true),
-    supabase.from("game_sessions").select("id", { count: "exact", head: true }).is("ended_at", null),
-    supabase.from("pos_voids").select("quantity, price_jmd").gte("created_at", todayStart.toISOString()),
+    supabase.from("pos_tabs").select("id, name, total_jmd, status, created_at").eq("business_id", B).in("status", ["open", "away"]).order("created_at", { ascending: true }),
+    supabase.from("pos_items").select("id", { count: "exact", head: true }).eq("business_id", B).eq("is_active", true),
+    supabase.from("game_sessions").select("id", { count: "exact", head: true }).eq("business_id", B).is("ended_at", null),
+    supabase.from("pos_voids").select("quantity, price_jmd").eq("business_id", B).gte("created_at", todayStartIso).lt("created_at", todayBounds.end.toISOString()),
+    Promise.allSettled((["day", "week", "month"] as const).map((p) => getBusinessReport(business, p, today))),
   ]);
 
   const openList = openTabs ?? [];
@@ -43,51 +53,30 @@ export default async function BarOverviewPage() {
   const voidCountToday = voidsToday.reduce((sum, v) => sum + (v.quantity ?? 1), 0);
   const voidValueToday = voidsToday.reduce((sum, v) => sum + (v.price_jmd ?? 0) * (v.quantity ?? 1), 0);
 
-  const todayClosedTabs = (todayAllTabs ?? []).filter(t => t.status === "closed");
-  const todayRevenue  = todayClosedTabs.reduce((sum, t) => sum + (t.total_jmd ?? 0), 0);
-  const weekRevenue   = (weekClosed  ?? []).reduce((sum, t) => sum + (t.total_jmd ?? 0), 0);
-  const monthRevenue  = (monthClosed ?? []).reduce((sum, t) => sum + (t.total_jmd ?? 0), 0);
-
-  // Cost of goods sold = Σ(quantity × cost snapshotted at sale) over each window's closed tabs.
-  // Sessions revenue (game_sessions) is a separate stream and is excluded here, as it is from revenue above.
-  const todayTabIds = todayClosedTabs.map(t => t.id);
-  const weekTabIds  = (weekClosed  ?? []).map(t => t.id);
-  const monthTabIds = (monthClosed ?? []).map(t => t.id);
-  const allTabIds = Array.from(new Set([...todayTabIds, ...weekTabIds, ...monthTabIds]));
-
-  const costByTab: Record<string, number> = {};
-  let costError = null;
-  if (allTabIds.length > 0) {
-    const { data: lineItems, error } = await supabase
-      .from("pos_tab_items")
-      .select("tab_id, quantity, cost_jmd")
-      .in("tab_id", allTabIds);
-    costError = error;
-    for (const li of lineItems ?? []) {
-      costByTab[li.tab_id] = (costByTab[li.tab_id] ?? 0) + (li.quantity ?? 1) * (li.cost_jmd ?? 0);
-    }
-  }
-
   // Surface (don't swallow) failures on the money queries — otherwise a transient
   // error renders "$0 revenue / no open tabs" as if it were real.
-  const loadError = e1 || e2 || e3 || e4 || costError;
+  const reportError = reportResults.find((r) => r.status === "rejected");
+  const loadError = e1 || e2 || (reportError ? (reportError as PromiseRejectedResult).reason : null);
   if (loadError) {
     Sentry.captureException(loadError, { tags: { area: "bar-overview" } });
   }
-  const sumCost = (ids: string[]) => ids.reduce((s, id) => s + (costByTab[id] ?? 0), 0);
+  const reports = reportResults.map((r) => (r.status === "fulfilled" ? r.value : null));
 
+  // Comps are "given free" on their own line, not revenue (Frank, 29 November).
   const windows = [
-    { label: "Today",      revenue: todayRevenue, cost: sumCost(todayTabIds) },
-    { label: "This Week",  revenue: weekRevenue,  cost: sumCost(weekTabIds)  },
-    { label: "This Month", revenue: monthRevenue, cost: sumCost(monthTabIds) },
-  ];
+    { label: "Today",              r: reports[0] },
+    { label: "This Week (Mon–Sun)", r: reports[1] },
+    { label: "This Month",         r: reports[2] },
+  ].map(({ label, r }) => ({ label, revenue: r?.sales ?? 0, cost: r?.cost ?? 0, comp: r?.givenFree ?? 0 }));
 
   return (
     <div className="space-y-8 max-w-4xl">
       <div>
-        <p className="studio-label mb-1">Bar</p>
+        <p className="studio-label mb-1">{business.name}</p>
         <h1 className="studio-page-title">Overview</h1>
       </div>
+
+      <AdminBarPicker bars={bars} current={business} path="/admin/bar" />
 
       {loadError && (
         <div role="alert" className="studio-error">
@@ -117,21 +106,25 @@ export default async function BarOverviewPage() {
                     {margin != null && <span className="text-muted font-normal studio-figures"> · {margin}%</span>}
                   </span>
                 </div>
+                <div className="flex justify-between items-baseline gap-3 text-[14px]">
+                  <span className="text-muted">Given free (comp)</span>
+                  <span className="studio-figures text-muted">{formatJmd(w.comp)}</span>
+                </div>
               </div>
             </div>
           );
         })}
       </div>
       <p className="-mt-4 studio-hint">
-        Profit = tab revenue − cost of goods sold (cost locked at time of sale). Items without a cost set count as pure profit until you add their cost. Gaming session revenue is tracked separately.
+        Trading days run 5 a.m. to 5 a.m. Jamaica time; weeks are Monday to Sunday and months are calendar months. Money counts when a tab is paid. Profit = tab revenue − cost of goods sold (cost locked at time of sale). Comp tabs are given free and left out of revenue. Tips are not revenue. Items without a cost set count as pure profit until you add their cost. Gaming money is counted once, in the Game Time line on each paid tab.
       </p>
 
       {/* Secondary stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         {[
-          { label: "Active Sessions", value: activeSessions ?? 0,  href: "/bar/sessions",        sub: undefined as string | undefined },
-          { label: "Menu Items",      value: totalItems ?? 0,       href: "/admin/bar/inventory", sub: undefined },
-          { label: "Canceled Today",  value: voidCountToday,        href: "/admin/bar/sales",     sub: formatJmd(voidValueToday) },
+          ...(business.allowsGaming ? [{ label: "Active Sessions", value: activeSessions ?? 0, href: "/bar/sessions", sub: undefined as string | undefined }] : []),
+          { label: "Menu Items",      value: totalItems ?? 0,       href: adminBarHref("/admin/bar/inventory", business), sub: undefined as string | undefined },
+          { label: "Canceled Today",  value: voidCountToday,        href: adminBarHref("/admin/bar/sales", business),     sub: formatJmd(voidValueToday) },
         ].map((s) => (
           <Link
             key={s.label}
@@ -197,12 +190,12 @@ export default async function BarOverviewPage() {
       {/* Today's tabs */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="studio-label">Today&apos;s Tabs</h2>
+          <h2 className="studio-label">Settled This Trading Day</h2>
           <Link href="/bar/tabs/new" className="studio-btn studio-btn-secondary studio-btn-sm">+ New Tab</Link>
         </div>
 
         {!todayAllTabs?.length ? (
-          <p className="text-[15px] text-muted">No tabs opened today.</p>
+          <p className="text-[15px] text-muted">No tabs paid or voided this trading day.</p>
         ) : (
           <div className="studio-table-wrap">
             <table className="studio-table min-w-[400px]">
@@ -223,15 +216,15 @@ export default async function BarOverviewPage() {
                       ) : tab.name}
                     </td>
                     <td className="studio-figures text-muted">
-                      {jamaicaTime(tab.created_at)}
+                      {jamaicaTime(tab.closed_at ?? tab.created_at)}
                     </td>
                     <td>
                       <span className={
-                        tab.status === "open"
+                        tab.status === "closed" && tab.payment_method !== "comp"
                           ? "studio-chip studio-chip-ok"
                           : "studio-chip studio-chip-neutral"
                       }>
-                        {STATUS_LABELS[tab.status] ?? tab.status}
+                        {tab.status === "closed" ? (tab.payment_method === "comp" ? "Given free" : "Paid") : STATUS_LABELS[tab.status] ?? tab.status}
                       </span>
                     </td>
                     <td className="is-num">
@@ -247,10 +240,11 @@ export default async function BarOverviewPage() {
 
       {/* Quick links */}
       <section className="flex flex-wrap gap-2">
-        <Link href="/admin/bar/sales"     className="studio-btn studio-btn-secondary studio-btn-sm">Sales Report</Link>
-        <Link href="/admin/bar/inventory" className="studio-btn studio-btn-secondary studio-btn-sm">Inventory</Link>
-        <Link href="/admin/bar/items"     className="studio-btn studio-btn-secondary studio-btn-sm">Manage Menu</Link>
-        <Link href="/admin/bar/tabs"      className="studio-btn studio-btn-secondary studio-btn-sm">Order History</Link>
+        <Link href={`/admin/reports/${business.slug}`}               className="studio-btn studio-btn-secondary studio-btn-sm">Business Report &amp; Cash</Link>
+        <Link href={adminBarHref("/admin/bar/sales", business)}     className="studio-btn studio-btn-secondary studio-btn-sm">Sales Report</Link>
+        <Link href={adminBarHref("/admin/bar/inventory", business)} className="studio-btn studio-btn-secondary studio-btn-sm">Inventory</Link>
+        <Link href={adminBarHref("/admin/bar/items", business)}     className="studio-btn studio-btn-secondary studio-btn-sm">Manage Menu</Link>
+        <Link href={adminBarHref("/admin/bar/tabs", business)}      className="studio-btn studio-btn-secondary studio-btn-sm">Order History</Link>
       </section>
     </div>
   );

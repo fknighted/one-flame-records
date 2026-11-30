@@ -9,10 +9,12 @@ interface Props {
   tabId: string;
   total: number;
   tabName: string;
+  /** The tab's own business, named on every money button. */
+  businessName: string;
   status: "open" | "away";
 }
 
-export default function TabControls({ tabId, total, tabName, status }: Props) {
+export default function TabControls({ tabId, total, tabName, businessName, status }: Props) {
   const [showConfirm, setShowConfirm] = useState(false);
   const [showClose,   setShowClose]   = useState(false);
   const [showVoid,    setShowVoid]    = useState(false);
@@ -60,7 +62,7 @@ export default function TabControls({ tabId, total, tabName, status }: Props) {
     return (
       <div className="space-y-4">
         <div className="text-center space-y-1">
-          <p className="text-paper font-semibold text-[16px]">Close tab for {tabName}?</p>
+          <p className="text-paper font-semibold text-[16px]">Close tab for {tabName} at {businessName}?</p>
           <p className="studio-money text-[32px]">{formatJmd(total)}</p>
           <p className="text-[13px] text-muted">This cannot be undone once payment is recorded.</p>
         </div>
@@ -110,7 +112,7 @@ export default function TabControls({ tabId, total, tabName, status }: Props) {
             With tip: <span className="studio-money text-[20px]">{formatJmd(grandTotal)}</span>
           </p>
         )}
-        <p className="text-[14px] text-muted text-center">How was this paid?</p>
+        <p className="text-[14px] text-muted text-center">How was this paid to {businessName}?</p>
         {closeState?.error && (
           <p role="alert" className="studio-error text-center">{closeState.error}</p>
         )}
@@ -154,7 +156,7 @@ export default function TabControls({ tabId, total, tabName, status }: Props) {
           onClick={() => setShowConfirm(true)}
           className="studio-btn studio-btn-primary w-full !min-h-[52px]"
         >
-          Collect Payment — {formatJmd(total)}
+          Collect {formatJmd(total)} for {businessName}
         </button>
         <div className="flex gap-2">
           <form action={reopenAction} className="flex-1">
@@ -206,7 +208,7 @@ export default function TabControls({ tabId, total, tabName, status }: Props) {
           onClick={() => setShowConfirm(true)}
           className="studio-btn studio-btn-primary flex-1 !min-h-[52px]"
         >
-          Close Tab — {formatJmd(total)}
+          Close Tab — {formatJmd(total)} for {businessName}
         </button>
       </div>
     </div>

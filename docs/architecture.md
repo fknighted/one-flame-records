@@ -353,3 +353,75 @@ deploys.
 Access: row-level security is on. Anonymous users have no table rights. Authenticated users have `SELECT` only, limited by the `contact_enquiries_admin_read` policy to `is_admin()` (administrator role plus the second sign-in step when an authenticator is enrolled). Nobody but the service role can insert, update or delete. The app is single-tenant, so there is no workspace column. `/admin/enquiries` (Community → Enquiries) calls `requireAdmin()` and reads through the signed-in session, so the database rule applies as well.
 
 Release dependency: apply `20261116000001_contact_enquiries.sql` with separate approved migration/release steps **before** deploying the code, otherwise every contact submission fails at the save step. The migration adds one table, two indexes, one policy, and widens the Email Studio template key check; it changes no existing rows. Tests: `scripts/test-contact-enquiries.mjs` (isolated database and mocked provider).
+
+## Three businesses, stage 1 — November 29–30, 2026 (local only, not released)
+
+Plan: `docs/plans/2026-11-29-three-business-expansion-plan.md`. Migrations `20261129000001_three_businesses.sql` and `20261129000002_bar_staff_both_bars.sql`; undo scripts in `supabase/rollbacks/` (never run by tools).
+
+- `businesses`: three fixed rows (Flames Lounge `b0000000-…0001`, Fola Village Bar `…0002`, Petttrice Hair Care `…0003`) with kind, day-end hour, gaming flag and accent colour.
+- `business_staff`: one row per person per business (`bar_staff` or `stylist`), active or deactivated with who/when/why. Removing one business never touches the others or the sign-in.
+- Every business-owned bar table (`pos_items`, `pos_tabs`, `pos_tab_items`, `pos_voids`, `pos_stock_purchases`, `game_sessions`, `bar_regulars`, `bar_operation_receipts`) has a required `business_id`, default Flames Lounge, so existing rows read as Flames without being rewritten. Lines, voids, restocks and receipts take their business from their tab or item by trigger; `business_id` can never change; gaming sessions are refused where the business does not allow gaming; a tab's regular must be from the same business.
+- Access: `has_business_access(business)` (owner after second step, or an active row plus the existing bar role/flag) drives the bar read rules. The till functions check `actor_has_business_access(actor, record business)`. New `bar_open_tab(…, p_business)`; the old five-argument version opens Flames tabs as before. A profile trigger keeps the old bar role/flag and the rows in step.
+- Server code: `src/lib/business.ts` (`requireBusinessAccess`, `requireBarAccess`, `getCurrentBusiness`, `rememberBusiness`) and pure rules in `src/lib/business-choice.ts`. The device remembers the bar in the http-only cookie `of_business_bar`; it is re-checked on every request. `/bar/business` is the deliberate chooser. Bar pages filter by the current bar; actions check the record's own business.
+- `business_trading_date()` exists for stage 4 and is unused.
+- Local preview: `supabase start -x vector,logflare` (installed CLI 2.105; the npx 3.x CLI rejects `config.toml`), `supabase db reset --local`, settings in the untracked `.env.development.local`, made-up accounts in `supabase/seed.sql`.
+
+## Three businesses, stage 2 — November 30, 2026 (local only, not released)
+
+Migrations (additive; undo scripts in `supabase/rollbacks/`, never run by tools):
+
+- `20261130000001_bar_menus_per_business.sql`: `pos_items.copied_from_item_id` with one copy per source item per bar; item rules (menu items belong to a bar, no Game Time where gaming is not allowed, a bottle and its stock item in the same bar); a Game Time sale line is refused where gaming is not allowed; a game session's `tab_item_id` must be a Game Time line on a tab of the same bar; owner-only `bar_copy_items(actor, source, target, item_ids)`; per-bar report functions `bar_sales_payment_summary_for`, `bar_sales_by_category_for`, `bar_sales_top_items_for` (category and item figures leave comp tabs out). The old `bar_sales_*` functions and all stage 1 functions are unchanged.
+- `20261130000002_gamer_tables_lock.sql` (kept separate so it can be left out at release): retired gamer tables keep all data; browser roles lose all write rights; balances readable by the owner only, members by Flames Lounge staff and the owner (plus a member's own row).
+
+Same product, different price and stock: each bar has its own menu rows. Sale lines keep the price and cost of the moment of sale, so menu price changes never alter history. Copying sets stock to 0 (or not tracked) and copies no tabs, sales, restocks or regulars.
+
+Owner bar pages (`/admin/bar`, `/items`, `/items/new`, `/items/[id]/edit`, `/items/copy`, `/inventory`, `/sales`, `/tabs`) show one bar at a time, picked by `?bar=<slug>` (`getAdminBar()` in `src/lib/business.ts`; default Flames Lounge; the salon is never a bar choice). Comps are shown as "Given free" on their own line and left out of sales on the overview, sales and order history pages. Report day boundaries are unchanged until stage 4.
+
+Tests: `scripts/test-bar-businesses.mjs` (in `npm test`); real local database probe `scripts/local-stage2-probe.sql` (rolled back; see its header).
+
+Release checks (separate approval; read-only, before applying `20261130000002`):
+
+```sql
+SELECT (SELECT count(*) FROM public.gamer_members) AS members,
+ (SELECT count(*) FROM public.gamer_balance_transactions) AS balances,
+ (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.gamer_balance_transactions'::regclass) AS balance_rules_on,
+ (SELECT string_agg(grantee || ':' || privilege_type, ',' ORDER BY grantee, privilege_type)
+  FROM information_schema.role_table_grants
+  WHERE table_schema = 'public' AND table_name IN ('gamer_members', 'gamer_balance_transactions')
+   AND grantee IN ('anon', 'authenticated')) AS browser_rights,
+ (SELECT string_agg(polname, ',') FROM pg_policy WHERE polrelid = 'public.gamer_members'::regclass) AS member_rules;
+```
+
+Expected locally before the lock: 0, 0, false, full browser rights, `gamer_members_bar_staff_all,gamer_members_select_self`. If the live copy differs, stop and check with Frank before applying the lock.
+
+## Three businesses, stage 3: Petttrice Hair Care — November 30, 2026 (local only, not released)
+
+Migration `20261130000003_salon.sql` (additive; undo `supabase/rollbacks/20261130000003_salon.down.sql`, which refuses while salon records, salon staff rows or staff accounts exist):
+
+- New `staff` role (no portal or bar rights of its own; access comes only from business rows) and `business_staff.display_name` (the name shown on the till instead of an email).
+- Stage 1 review fix (c): `has_business_access(business, kind)` and `actor_has_business_access(actor, business, kind)` also require the business kind and the matching job. Bar read rules on `pos_items`, `pos_tabs`, `pos_tab_items`, `game_sessions`, `pos_voids` and `pos_stock_purchases` now use the `'bar'` form; `pos_tabs`, `bar_regulars` and `game_sessions` refuse a non-bar business. The one-argument versions stay for older callers.
+- `salon_services` (services and hairstyles, whole-dollar price, active flag, order), `salon_payments` (business, unique request number, service, service name and list price at that moment, amount, price note, stylist, cash or bank transfer, paid-at, entered-by, status with who/when/why), `salon_refunds` (owner corrections: cancelled = entered in error, refunded = money given back, one per payment) and an append-only `business_change_log`. Payments and corrections cannot be edited or deleted; only the status changes, once. A changed price needs a note (table check). Browser roles can read their own salon's rows; all writes are server-only functions.
+- Server-only functions: `salon_save_service` (owner; price change or deactivation needs a reason; logged), `salon_record_payment` (salon access; full payment only; active service and an active stylist at that salon; repeated request number returns the same payment), `salon_correct_payment` (owner only), `business_period_bounds(business, 'day'|'week'|'month', date)` (calendar day ending at the business's day-end hour, Monday–Sunday week, calendar month, Jamaica time) and `salon_collections` (total, by service, by stylist; cash and bank transfer apart; cancelled left out; refunds apart in the period given back).
+
+No booking, deposit, instalment or commission tables or fields.
+
+Screens: `/salon` (service → stylist → full payment received, amount pre-filled and editable with a note → cash or bank transfer → "Save J$… — method — service — stylist"; one request number per payment), `/salon/payments` (a day's payments). Salon screens use the Petttrice Hair Care name strip and band, browser title "Petttrice Hair Care", and no bar or gaming links. Owner: `/admin/salon` (collections by day/week/month, by service and stylist), `/admin/salon/payments` (cancel or refund with reason), `/admin/salon/services`, `/admin/salon/staff` (invite with own email through the existing sign-in provider invite; add an existing account such as a bartender on purpose; remove or give back salon access with a reason). The Bar Staff "promote" form can add a salon staff account to a bar on purpose (the account becomes bar staff and keeps its salon row). `src/proxy.ts` sends `staff` accounts to `/salon` and requires an active stylist row (or the owner) for `/salon`.
+
+Tests: `scripts/test-salon.mjs` (in `npm test`); real local database probe `scripts/local-stage3-probe.sql` (rolled back; see its header). `scripts/test-bar-businesses.mjs` now undoes and reapplies stage 2 on its own.
+
+Open for release: the first invitation email uses the sign-in provider's hosted template (not inspected or changed); the salon "resend invite" is not offered because the managed staff-invitation wording is bar-branded; the set-password page still says "portal". Wording changes need Frank's approval.
+
+## Three businesses, stage 4: cash, closing and reports — November 30, 2026 (local only, not released)
+
+Migration `20261130000004_cash_and_reports.sql` (additive; undo `supabase/rollbacks/20261130000004_cash_and_reports.down.sql`, which refuses while any cash record exists):
+
+- Trading days: the bars run 5 a.m. to just before 5 a.m. Jamaica time, the salon midnight to midnight (`businesses.day_end_hour`). Weeks run Monday to Sunday and months are calendar months built from each business's own days. The database uses `business_trading_date` and `business_period_bounds`; the code uses `src/lib/trading-day.ts` (same rule, unit-tested against the database). Money counts by payment time (`pos_tabs.closed_at`, `salon_payments.paid_at`).
+- `cash_days` (one per business per trading day: opening float, suggested float = last standing count, who/when, float corrections with who/when/why and a change-log row), `cash_movements` (expense, supplies, owner handover, tips paid out, other removal, cash added; positive whole dollars, reason, who/when; cancel fields only, once), `cash_counts` (counted, expected and difference worked out by the database at the count, breakdown, note, who/when; reopen fields only, once; one standing count per day by a unique index). Every entry has a database-unique request number. Nothing is edited or deleted.
+- Expected closing cash = float + cash collected (cash tabs; salon cash payments not cancelled) + cash tips (tabs paid cash or comp) + cash added − cash removed − salon cash refunds given back that day. Restocks on the stock screen are not drawer cash. Gaming money is only the Game Time line on a paid tab; session list prices are never added.
+- Server-only functions: `cash_open_day`, `cash_correct_float`, `cash_record_movement`, `cash_cancel_movement`, `cash_count_day` (staff of that business for today's or the previous trading day; the owner for any started day; a counted day refuses entries), `cash_reopen_day` (owner only, reason, logged), `cash_day_figures`, `business_report(business, 'day'|'week'|'month', day)` (sales, cash/bank/other, given free, tips, refunds, cash expenses and handovers, cost, game session count, unpaid tabs now) and `bar_sales_*_between` (period versions for the sales page; the stage 2 `*_for` functions are unchanged). Browser roles can read cash rows only for businesses they work at (`has_cash_access`).
+
+Screens: `/bar/cash` and `/salon/cash` (float, cash in/out, cancel with reason, count and close; today or the previous trading day). Owner: `/admin/reports` (three business cards and a combined line for each business's own today, week and month, with a plain note that each business uses its own trading day), `/admin/reports/[slug]` (one business's day/week/month report and its cash days, reopen with reason), `/admin/reports/[slug]/cash` (any started day's drawer). `/admin/bar`, `/admin/bar/sales`, `/admin/bar/inventory`, `/bar` and `/bar/sessions` now use the bar's trading day by payment time, calendar weeks and months (no midnight, tab-opened or rolling 7/30-day windows); sessions are shown as counts, not money.
+
+Stage 3 review fix: salon and bar invitations set the `staff` role straight after the invite (only if still `artist`), so a later failure never leaves an invited account with portal access; the bar invite then writes the chosen bars and sets `bartender` last.
+
+Tests: `scripts/test-cash-and-days.mjs` (in `npm test`); real local database probe `scripts/local-stage4-probe.sql` (rolled back). `scripts/test-salon.mjs` now undoes and reapplies stage 3 on its own.

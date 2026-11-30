@@ -3,11 +3,12 @@
 import { useActionState } from "react";
 import type { ActionState } from "./actions";
 import { assignBartenderFlag } from "./actions";
+import BarChoiceFields, { type BarOption } from "./BarChoiceFields";
 
 const INPUT = "studio-field";
 const LABEL = "studio-field-label";
 
-export default function PromoteBartenderForm() {
+export default function PromoteBartenderForm({ bars }: { bars: BarOption[] }) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
     assignBartenderFlag,
     null
@@ -35,6 +36,8 @@ export default function PromoteBartenderForm() {
           The artist keeps their portal access — bar access is added on top.
         </p>
       </div>
+
+      <BarChoiceFields bars={bars} idPrefix="promote" />
 
       <button
         type="submit"

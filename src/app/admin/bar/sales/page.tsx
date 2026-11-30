@@ -1,7 +1,11 @@
 import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
 import { createServiceClient } from "@/lib/supabase/server";
-import { formatJmd, CATEGORY_LABELS as BASE_CATEGORY_LABELS, jamaicaMidnight, jamaicaDateTime } from "@/lib/bar/pos";
+import { formatJmd, CATEGORY_LABELS as BASE_CATEGORY_LABELS, jamaicaDateTime } from "@/lib/bar/pos";
+import { currentTradingDate, periodBounds } from "@/lib/trading-day";
+import AdminBarPicker from "@/components/AdminBarPicker";
+import { getAdminBar } from "@/lib/business";
+import { adminBarHref } from "@/lib/business-choice";
 
 const CATEGORY_LABELS: Record<string, string> = {
   ...BASE_CATEGORY_LABELS,
@@ -11,27 +15,31 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const PERIOD_OPTIONS = [
   { value: "today", label: "Today" },
-  { value: "week",  label: "This Week" },
+  { value: "week",  label: "This Week (Mon–Sun)" },
   { value: "month", label: "This Month" },
   { value: "all",   label: "All Time" },
 ];
 
-function periodStart(period: string): string | null {
-  if (period === "today") return jamaicaMidnight().toISOString();
-  if (period === "week")  return jamaicaMidnight(7).toISOString();
-  if (period === "month") return jamaicaMidnight(30).toISOString();
-  return null;
+/**
+ * Stage 4: the bar's own trading days (5 a.m. to just before 5 a.m. Jamaica
+ * time), Monday–Sunday weeks and calendar months; [start, end) by payment time.
+ */
+function periodRange(period: string, dayEndHour: number): { start: string | null; end: string | null } {
+  if (period !== "today" && period !== "week" && period !== "month") return { start: null, end: null };
+  const b = periodBounds(period === "today" ? "day" : period, currentTradingDate(dayEndHour), dayEndHour);
+  return { start: b.start.toISOString(), end: b.end.toISOString() };
 }
 
 export default async function SalesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ period?: string }>;
+  searchParams: Promise<{ period?: string; bar?: string }>;
 }) {
-  const { period = "today" } = await searchParams;
+  const { period = "today", bar } = await searchParams;
+  const { business, bars } = await getAdminBar(bar);
   const supabase = createServiceClient();
 
-  const start = periodStart(period);
+  const { start, end } = periodRange(period, business.dayEndHour);
   const staleTabBefore=new Date().getTime()-30*86400000;
 
   // ── Aggregated sales figures for the period (grouped in Postgres) ──────────
@@ -40,15 +48,17 @@ export default async function SalesPage({
     { data: categoryData, error: catError },
     { data: topItemData, error: topError },
   ] = await Promise.all([
-    supabase.rpc("bar_sales_payment_summary", { p_start: start }),
-    supabase.rpc("bar_sales_by_category", { p_start: start }),
-    supabase.rpc("bar_sales_top_items", { p_start: start, p_limit: 10 }),
+    // One bar only. Category and item figures leave comp tabs out (comps are given free, not sales).
+    supabase.rpc("bar_sales_payment_summary_between", { p_business: business.id, p_start: start, p_end: end }),
+    supabase.rpc("bar_sales_by_category_between", { p_business: business.id, p_start: start, p_end: end }),
+    supabase.rpc("bar_sales_top_items_between", { p_business: business.id, p_start: start, p_end: end, p_limit: 10 }),
   ]);
 
   // ── Still-open / away tabs (outstanding money, independent of the period) ──
   const { data: openTabsData, error: openError } = await supabase
     .from("pos_tabs")
     .select("id, name, total_jmd, status, created_at")
+    .eq("business_id", business.id)
     .in("status", ["open", "away"])
     .order("created_at", { ascending: true });
   const openTabs = openTabsData ?? [];
@@ -58,8 +68,10 @@ export default async function SalesPage({
   let voidQuery = supabase
     .from("pos_voids")
     .select("name, quantity, price_jmd, reason, created_at")
+    .eq("business_id", business.id)
     .order("created_at", { ascending: false });
   if (start) voidQuery = voidQuery.gte("created_at", start);
+  if (end) voidQuery = voidQuery.lt("created_at", end);
   const { data: voidsData } = await voidQuery;
   const voids = voidsData ?? [];
   const voidCount = voids.reduce((sum, v) => sum + (v.quantity ?? 1), 0);
@@ -71,9 +83,10 @@ export default async function SalesPage({
     Sentry.captureException(loadError, { tags: { area: "bar-sales" }, extra: { period } });
   }
 
-  const {count:missingMenuCosts,error:menuCostError}=await supabase.from("pos_items").select("id",{head:true,count:"exact"}).eq("is_active",true).is("cost_jmd",null);
-  let missingQuery=supabase.from("pos_tab_items").select("id,pos_tabs!inner(status,closed_at)",{head:true,count:"exact"}).eq("pos_tabs.status","closed").is("cost_jmd",null);
+  const {count:missingMenuCosts,error:menuCostError}=await supabase.from("pos_items").select("id",{head:true,count:"exact"}).eq("business_id",business.id).eq("is_active",true).is("cost_jmd",null);
+  let missingQuery=supabase.from("pos_tab_items").select("id,pos_tabs!inner(status,closed_at)",{head:true,count:"exact"}).eq("business_id",business.id).eq("pos_tabs.status","closed").neq("pos_tabs.payment_method","comp").is("cost_jmd",null);
   if(start) missingQuery=missingQuery.gte("pos_tabs.closed_at",start);
+  if(end) missingQuery=missingQuery.lt("pos_tabs.closed_at",end);
   const {count:missingSaleCosts,error:saleCostError}=await missingQuery;
   const incompleteCosts=!!menuCostError||!!saleCostError||(missingMenuCosts??0)>0||(missingSaleCosts??0)>0;
 
@@ -84,8 +97,14 @@ export default async function SalesPage({
 
   // Revenue is the sum of closed-tab totals (tip excluded, as before); cost of
   // goods is the sum of line-item cost snapshots. Missing cost counts as 0.
-  const totalRevenue   = payments.reduce((sum, p) => sum + (p.revenue_jmd ?? 0), 0);
+  // Comps are "given free" on their own line, not sales (Frank, 29 November).
+  const paid           = payments.filter((p) => p.payment_method !== "comp");
+  const comp           = payments.find((p) => p.payment_method === "comp");
+  const totalRevenue   = paid.reduce((sum, p) => sum + (p.revenue_jmd ?? 0), 0);
   const tabsClosed     = payments.reduce((sum, p) => sum + (p.tab_count ?? 0), 0);
+  const tabsPaid       = paid.reduce((sum, p) => sum + (p.tab_count ?? 0), 0);
+  const compJmd        = comp?.revenue_jmd ?? 0;
+  const compTabs       = comp?.tab_count ?? 0;
   const totalItemsSold = categories.reduce((sum, c) => sum + (c.qty ?? 0), 0);
   const totalCost      = categories.reduce((sum, c) => sum + (c.cost_jmd ?? 0), 0);
   const totalProfit    = totalRevenue - totalCost;
@@ -117,9 +136,11 @@ export default async function SalesPage({
     <div className="space-y-8 max-w-4xl">
       {/* Header */}
       <div>
-        <p className="studio-label mb-1">Bar</p>
+        <p className="studio-label mb-1">{business.name}</p>
         <h1 className="studio-page-title">Sales</h1>
       </div>
+
+      <AdminBarPicker bars={bars} current={business} path="/admin/bar/sales" extra={{ period: period === "today" ? undefined : period }} />
 
       {loadError && (
         <div role="alert" className="studio-error">
@@ -134,7 +155,7 @@ export default async function SalesPage({
         {PERIOD_OPTIONS.map((p) => (
           <Link
             key={p.value}
-            href={p.value === "today" ? "/admin/bar/sales" : `/admin/bar/sales?period=${p.value}`}
+            href={adminBarHref("/admin/bar/sales", business, { period: p.value === "today" ? undefined : p.value })}
             className={[
               "studio-focus inline-flex min-h-[44px] items-center px-4 text-[14px] font-semibold",
               period === p.value
@@ -240,11 +261,12 @@ export default async function SalesPage({
           {/* Summary row */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {[
-              { label: "Total Revenue",  value: formatJmd(totalRevenue), money: true },
+              { label: "Paid sales",     value: formatJmd(totalRevenue), money: true },
               { label: "Cost of Goods",  value: formatJmd(totalCost),    money: true },
               { label: incompleteCosts ? "Estimated profit" : "Profit",         value: formatJmd(totalProfit),  money: true, sub: incompleteCosts ? "Costs incomplete" : totalMargin != null ? `${totalMargin}% margin` : undefined },
               { label: "Items Sold",     value: totalItemsSold.toString(), money: false },
-              { label: "Tabs Closed",    value: tabsClosed.toString(), money: false },
+              { label: "Tabs Paid",      value: tabsPaid.toString(), money: false },
+              { label: "Given free (comp)", value: formatJmd(compJmd), money: true, sub: `${compTabs} tab${compTabs !== 1 ? "s" : ""}, not counted in sales` },
             ].map((card) => (
               <div key={card.label} className="studio-stat">
                 <p className="studio-stat-label">{card.label}</p>
@@ -254,7 +276,7 @@ export default async function SalesPage({
             ))}
           </div>
           <p className="-mt-4 studio-hint">
-            Profit uses cost captured at time of sale. Missing costs count as zero in this estimate. Actual profit is unknown until those costs are reviewed.
+            Periods use this bar&apos;s trading day, 5 a.m. to 5 a.m. Jamaica time, and count tabs by when they were paid. Paid sales leave out comp tabs and tips. Profit uses cost captured at time of sale. Missing costs count as zero in this estimate. Actual profit is unknown until those costs are reviewed.
           </p>
 
           {/* Revenue by category */}
@@ -332,7 +354,7 @@ export default async function SalesPage({
               <div className="flex flex-wrap gap-2">
                 {Object.entries(byPayment).map(([method, data]) => (
                   <div key={method} className="studio-stat min-w-[140px]">
-                    <p className="studio-stat-label capitalize">{method}</p>
+                    <p className="studio-stat-label capitalize">{method === "comp" ? "Comp (given free)" : method}</p>
                     <p className="studio-money">{formatJmd(data.jmd)}</p>
                     <p className="text-[13px] text-muted">{data.count} tab{data.count !== 1 ? "s" : ""}</p>
                   </div>

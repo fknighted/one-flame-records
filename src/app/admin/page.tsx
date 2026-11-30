@@ -61,6 +61,16 @@ export default async function AdminOverviewPage() {
         ))}
       </div>
 
+      {/* Businesses: Flames Lounge, Fola Village Bar, Petttrice Hair Care */}
+      <Link
+        href="/admin/reports"
+        className="studio-card block hover:bg-raised focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-yellow"
+      >
+        <p className="studio-label mb-1">Businesses</p>
+        <p className="studio-section-title">Business reports and cash →</p>
+        <p className="text-[14px] text-muted mt-1">Today, this week and this month for each business and combined, with cash counts. Each business uses its own trading day.</p>
+      </Link>
+
       {/* Quick actions */}
       <div>
         <p className="studio-label mb-3">Quick actions</p>

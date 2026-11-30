@@ -1,5 +1,5 @@
 import { createServiceClient } from "@/lib/supabase/server";
-import { requireBarStaff } from "@/lib/auth";
+import { requireBarAccess } from "@/lib/business";
 import { SECTION_LABELS, SECTION_ORDER, resolveSection } from "@/lib/bar/pos";
 import InventoryAddRow, { type InvRow } from "@/components/InventoryAddRow";
 import { addStock } from "./actions";
@@ -19,12 +19,13 @@ type Item = {
 };
 
 export default async function BarInventoryPage() {
-  await requireBarStaff();
+  const { business } = await requireBarAccess();
   const supabase = createServiceClient();
 
   const { data: items } = await supabase
     .from("pos_items")
     .select("id, name, category, menu_section, stock_quantity, reorder_level, bottle_group, bottle_yield, bottle_parent_id, price_jmd")
+    .eq("business_id", business.id)
     .eq("is_active", true)
     .order("sort_order", { ascending: true, nullsFirst: false })
     .order("name");

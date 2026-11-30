@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/server";
-import { requireBarStaff } from "@/lib/auth";
+import { requireBusinessAccess, getCurrentBusiness } from "@/lib/business";
 import MenuGrid from "@/components/MenuGrid";
 import TabControls from "./TabControls";
 import QuantityControls from "./QuantityControls";
@@ -9,17 +9,22 @@ import SaveAsRegularButton from "./SaveAsRegularButton";
 import CustomItemForm from "./CustomItemForm";
 
 export default async function TabPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireBarStaff();
   const { id } = await params;
   const supabase = createServiceClient();
 
-  const [{ data: tab }, { data: items }, { data: tabItems }] = await Promise.all([
-    supabase.from("pos_tabs").select("*").eq("id", id).single(),
-    supabase.from("pos_items").select("*").eq("is_active", true).order("sort_order").order("name"),
+  const { data: tab } = await supabase.from("pos_tabs").select("*").eq("id", id).single();
+  if (!tab) notFound();
+  // The tab's own business decides access, never the device's choice.
+  const access = await requireBusinessAccess(tab.business_id).catch(() => null);
+  if (!access) notFound();
+  const { business } = access;
+  const bar = await getCurrentBusiness("bar");
+  const otherBusiness = bar?.current?.id !== business.id;
+
+  const [{ data: items }, { data: tabItems }] = await Promise.all([
+    supabase.from("pos_items").select("*").eq("business_id", business.id).eq("is_active", true).order("sort_order").order("name"),
     supabase.from("pos_tab_items").select("*").eq("tab_id", id).order("created_at"),
   ]);
-
-  if (!tab) notFound();
 
   const isOpen = tab.status === "open";
   const isAway = tab.status === "away";
@@ -51,6 +56,12 @@ export default async function TabPage({ params }: { params: Promise<{ id: string
         </div>
       </div>
 
+      {otherBusiness && (
+        <p role="status" className="studio-card text-[15px]">
+          This tab belongs to {business.name}. It stays there; anything you do here is saved to {business.name}.
+        </p>
+      )}
+
       {/* Two-column layout on larger screens; stacked on mobile */}
       <div className="flex flex-col lg:flex-row gap-4">
 
@@ -77,6 +88,7 @@ export default async function TabPage({ params }: { params: Promise<{ id: string
                 tabId={id}
                 total={tab.total_jmd}
                 tabName={tab.name}
+                businessName={business.name}
                 status={tab.status as "open" | "away"}
               />
             </div>

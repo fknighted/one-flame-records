@@ -2,11 +2,12 @@
 
 import { useActionState } from "react";
 import { inviteBartender } from "./actions";
+import BarChoiceFields, { type BarOption } from "./BarChoiceFields";
 
 const INPUT = "studio-field";
 const LABEL = "studio-field-label";
 
-export default function InviteBartenderForm() {
+export default function InviteBartenderForm({ bars }: { bars: BarOption[] }) {
   const [state, formAction, pending] = useActionState(inviteBartender, null);
 
   return (
@@ -32,6 +33,8 @@ export default function InviteBartenderForm() {
           <input id="bartender-email" name="email" type="email" required placeholder="email@example.com" className={INPUT} />
         </div>
       </div>
+
+      <BarChoiceFields bars={bars} idPrefix="invite" />
 
       <button
         type="submit"

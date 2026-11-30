@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
-import { formatJmd, marginPct, SECTION_LABELS, SECTION_ORDER, resolveSection, jamaicaMidnight } from "@/lib/bar/pos";
+import { formatJmd, marginPct, SECTION_LABELS, SECTION_ORDER, resolveSection } from "@/lib/bar/pos";
+import { currentTradingDate, periodBounds } from "@/lib/trading-day";
 import { updateStock, addStock } from "./actions";
 import DeleteMenuItemButton from "@/app/admin/bar/items/DeleteMenuItemButton";
 import InventoryAddRow, { type InvRow } from "@/components/InventoryAddRow";
+import AdminBarPicker from "@/components/AdminBarPicker";
+import { getAdminBar } from "@/lib/business";
+import { adminBarHref } from "@/lib/business-choice";
 
 type Item = {
   id: string;
@@ -20,22 +24,28 @@ type Item = {
   menu_section: string | null;
 };
 
-export default async function InventoryPage() {
+export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ bar?: string }> }) {
+  const { bar } = await searchParams;
+  const { business, bars } = await getAdminBar(bar);
   const supabase = createServiceClient();
 
-  const todayStart = jamaicaMidnight();
+  // This bar's trading day (5 a.m. to 5 a.m. Jamaica time), by payment time.
+  const today = periodBounds("day", currentTradingDate(business.dayEndHour), business.dayEndHour);
 
   const [{ data: items }, { data: todayTabs }] = await Promise.all([
     supabase
       .from("pos_items")
       .select("id, name, category, price_jmd, cost_jmd, stock_quantity, reorder_level, is_active, bottle_group, bottle_yield, bottle_parent_id, menu_section")
+      .eq("business_id", business.id)
       .order("sort_order", { ascending: true, nullsFirst: false })
       .order("name"),
     supabase
       .from("pos_tabs")
       .select("id")
+      .eq("business_id", business.id)
       .eq("status", "closed")
-      .gte("closed_at", todayStart.toISOString()),
+      .gte("closed_at", today.start.toISOString())
+      .lt("closed_at", today.end.toISOString()),
   ]);
 
   // Settled-today count per item (closed tabs only)
@@ -68,14 +78,16 @@ export default async function InventoryPage() {
     <div className="space-y-8 max-w-4xl">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="studio-label mb-1">Bar</p>
+          <p className="studio-label mb-1">{business.name}</p>
           <h1 className="studio-page-title">Inventory</h1>
           <p className="mt-2 text-[15px] text-muted">Add costed stock below, or correct counts directly in the table. Margin = (price − cost) ÷ price.</p>
         </div>
-        <Link href="/admin/bar/items/new" className="studio-btn studio-btn-primary shrink-0">
+        <Link href={adminBarHref("/admin/bar/items/new", business)} className="studio-btn studio-btn-primary shrink-0">
           + Add Item
         </Link>
       </div>
+
+      <AdminBarPicker bars={bars} current={business} path="/admin/bar/inventory" />
 
       {/* Add stock — click a line to expand its form (same as the bar POS list) */}
       <section className="space-y-3">

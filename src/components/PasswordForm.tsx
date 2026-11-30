@@ -46,7 +46,7 @@ export default function PasswordForm({partnerBranding=false}:{partnerBranding?:b
     const role = profile?.role;
     if (partnerBranding) window.location.href = "/flames-partner/dashboard";
     else if (role === "admin") window.location.href = "/admin";
-    else if (role === "bartender" || profile?.is_bartender) window.location.href = "/bar";
+    else if (role === "bartender" || profile?.is_bartender || role === "staff") window.location.href = role === "staff" ? "/salon" : "/bar";
     else if (role === "partner") window.location.href = "/flames-partner/dashboard";
     else if (role === "artist") window.location.href = "/portal";
     else window.location.href = "/login";

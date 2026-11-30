@@ -624,8 +624,423 @@ export type Database = {
           },
         ]
       }
+      businesses: {
+        Row: {
+          accent_color: string
+          allows_gaming: boolean
+          created_at: string
+          day_end_hour: number
+          id: string
+          kind: string
+          name: string
+          slug: string
+          sort_order: number
+        }
+        Insert: {
+          accent_color: string
+          allows_gaming?: boolean
+          created_at?: string
+          day_end_hour: number
+          id: string
+          kind: string
+          name: string
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          accent_color?: string
+          allows_gaming?: boolean
+          created_at?: string
+          day_end_hour?: number
+          id?: string
+          kind?: string
+          name?: string
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      business_change_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          after: Json | null
+          before: Json | null
+          business_id: string
+          created_at: string
+          id: string
+          reason: string | null
+          record_id: string
+          record_table: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          after?: Json | null
+          before?: Json | null
+          business_id: string
+          created_at?: string
+          id?: string
+          reason?: string | null
+          record_id: string
+          record_table: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          after?: Json | null
+          before?: Json | null
+          business_id?: string
+          created_at?: string
+          id?: string
+          reason?: string | null
+          record_id?: string
+          record_table?: string
+        }
+        Relationships: []
+      }
+      salon_payments: {
+        Row: {
+          amount_jmd: number
+          business_id: string
+          created_at: string
+          entered_by: string
+          id: string
+          list_price_jmd: number
+          paid_at: string
+          payment_method: string
+          price_note: string | null
+          request_id: string
+          service_id: string
+          service_name: string
+          status: string
+          status_changed_at: string | null
+          status_changed_by: string | null
+          status_reason: string | null
+          stylist_id: string
+        }
+        Insert: {
+          amount_jmd: number
+          business_id: string
+          created_at?: string
+          entered_by: string
+          id?: string
+          list_price_jmd: number
+          paid_at?: string
+          payment_method: string
+          price_note?: string | null
+          request_id: string
+          service_id: string
+          service_name: string
+          status?: string
+          status_changed_at?: string | null
+          status_changed_by?: string | null
+          status_reason?: string | null
+          stylist_id: string
+        }
+        Update: {
+          amount_jmd?: number
+          business_id?: string
+          created_at?: string
+          entered_by?: string
+          id?: string
+          list_price_jmd?: number
+          paid_at?: string
+          payment_method?: string
+          price_note?: string | null
+          request_id?: string
+          service_id?: string
+          service_name?: string
+          status?: string
+          status_changed_at?: string | null
+          status_changed_by?: string | null
+          status_reason?: string | null
+          stylist_id?: string
+        }
+        Relationships: []
+      }
+      cash_counts: {
+        Row: {
+          breakdown: Json
+          business_id: string
+          cash_day_id: string
+          counted_at: string
+          counted_by: string
+          counted_jmd: number
+          difference_jmd: number
+          expected_jmd: number
+          id: string
+          note: string | null
+          reopen_reason: string | null
+          reopened_at: string | null
+          reopened_by: string | null
+          request_id: string
+          trading_date: string
+        }
+        Insert: {
+          breakdown: Json
+          business_id: string
+          cash_day_id: string
+          counted_at?: string
+          counted_by: string
+          counted_jmd: number
+          difference_jmd: number
+          expected_jmd: number
+          id?: string
+          note?: string | null
+          reopen_reason?: string | null
+          reopened_at?: string | null
+          reopened_by?: string | null
+          request_id: string
+          trading_date: string
+        }
+        Update: {
+          breakdown?: Json
+          business_id?: string
+          cash_day_id?: string
+          counted_at?: string
+          counted_by?: string
+          counted_jmd?: number
+          difference_jmd?: number
+          expected_jmd?: number
+          id?: string
+          note?: string | null
+          reopen_reason?: string | null
+          reopened_at?: string | null
+          reopened_by?: string | null
+          request_id?: string
+          trading_date?: string
+        }
+        Relationships: []
+      }
+      cash_days: {
+        Row: {
+          business_id: string
+          float_corrected_at: string | null
+          float_corrected_by: string | null
+          float_correction_reason: string | null
+          float_note: string | null
+          id: string
+          opened_at: string
+          opened_by: string
+          opening_float_jmd: number
+          request_id: string
+          suggested_float_jmd: number | null
+          trading_date: string
+        }
+        Insert: {
+          business_id: string
+          float_corrected_at?: string | null
+          float_corrected_by?: string | null
+          float_correction_reason?: string | null
+          float_note?: string | null
+          id?: string
+          opened_at?: string
+          opened_by: string
+          opening_float_jmd: number
+          request_id: string
+          suggested_float_jmd?: number | null
+          trading_date: string
+        }
+        Update: {
+          business_id?: string
+          float_corrected_at?: string | null
+          float_corrected_by?: string | null
+          float_correction_reason?: string | null
+          float_note?: string | null
+          id?: string
+          opened_at?: string
+          opened_by?: string
+          opening_float_jmd?: number
+          request_id?: string
+          suggested_float_jmd?: number | null
+          trading_date?: string
+        }
+        Relationships: []
+      }
+      cash_movements: {
+        Row: {
+          amount_jmd: number
+          business_id: string
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          cash_day_id: string
+          entered_by: string
+          id: string
+          kind: string
+          occurred_at: string
+          reason: string
+          request_id: string
+          trading_date: string
+        }
+        Insert: {
+          amount_jmd: number
+          business_id: string
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          cash_day_id: string
+          entered_by: string
+          id?: string
+          kind: string
+          occurred_at?: string
+          reason: string
+          request_id: string
+          trading_date: string
+        }
+        Update: {
+          amount_jmd?: number
+          business_id?: string
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          cash_day_id?: string
+          entered_by?: string
+          id?: string
+          kind?: string
+          occurred_at?: string
+          reason?: string
+          request_id?: string
+          trading_date?: string
+        }
+        Relationships: []
+      }
+      salon_refunds: {
+        Row: {
+          action: string
+          actor_id: string
+          amount_jmd: number
+          business_id: string
+          created_at: string
+          id: string
+          method: string | null
+          payment_id: string
+          reason: string
+          request_id: string
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          amount_jmd: number
+          business_id: string
+          created_at?: string
+          id?: string
+          method?: string | null
+          payment_id: string
+          reason: string
+          request_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          amount_jmd?: number
+          business_id?: string
+          created_at?: string
+          id?: string
+          method?: string | null
+          payment_id?: string
+          reason?: string
+          request_id?: string
+        }
+        Relationships: []
+      }
+      salon_services: {
+        Row: {
+          business_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_active: boolean
+          kind: string
+          name: string
+          price_jmd: number
+          sort_order: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          kind?: string
+          name: string
+          price_jmd: number
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          kind?: string
+          name?: string
+          price_jmd?: number
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      business_staff: {
+        Row: {
+          activated_at: string | null
+          business_id: string
+          created_at: string
+          deactivated_at: string | null
+          deactivated_by: string | null
+          deactivation_reason: string | null
+          display_name: string | null
+          id: string
+          invited_by: string | null
+          is_active: boolean
+          job: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          activated_at?: string | null
+          business_id: string
+          created_at?: string
+          deactivated_at?: string | null
+          deactivated_by?: string | null
+          deactivation_reason?: string | null
+          display_name?: string | null
+          id?: string
+          invited_by?: string | null
+          is_active?: boolean
+          job: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activated_at?: string | null
+          business_id?: string
+          created_at?: string
+          deactivated_at?: string | null
+          deactivated_by?: string | null
+          deactivation_reason?: string | null
+          display_name?: string | null
+          id?: string
+          invited_by?: string | null
+          is_active?: boolean
+          job?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bar_regulars: {
         Row: {
+          business_id: string
           created_at: string
           id: string
           name: string
@@ -633,6 +1048,7 @@ export type Database = {
           phone: string | null
         }
         Insert: {
+          business_id?: string
           created_at?: string
           id?: string
           name: string
@@ -640,6 +1056,7 @@ export type Database = {
           phone?: string | null
         }
         Update: {
+          business_id?: string
           created_at?: string
           id?: string
           name?: string
@@ -844,6 +1261,7 @@ export type Database = {
       }
       game_sessions: {
         Row: {
+          business_id: string
           created_at: string
           duration_minutes: number | null
           duration_type: string | null
@@ -858,6 +1276,7 @@ export type Database = {
           tab_item_id: string | null
         }
         Insert: {
+          business_id?: string
           created_at?: string
           duration_minutes?: number | null
           duration_type?: string | null
@@ -872,6 +1291,7 @@ export type Database = {
           tab_item_id?: string | null
         }
         Update: {
+          business_id?: string
           created_at?: string
           duration_minutes?: number | null
           duration_type?: string | null
@@ -1020,8 +1440,10 @@ export type Database = {
       }
       pos_items: {
         Row: {
+          business_id: string
           bottle_group: string | null
           bottle_parent_id: string | null
+          copied_from_item_id: string | null
           bottle_yield: number | null
           category: string
           cost_jmd: number | null
@@ -1038,8 +1460,10 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          business_id?: string
           bottle_group?: string | null
           bottle_parent_id?: string | null
+          copied_from_item_id?: string | null
           bottle_yield?: number | null
           category?: string
           cost_jmd?: number | null
@@ -1056,8 +1480,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          business_id?: string
           bottle_group?: string | null
           bottle_parent_id?: string | null
+          copied_from_item_id?: string | null
           bottle_yield?: number | null
           category?: string
           cost_jmd?: number | null
@@ -1077,6 +1503,7 @@ export type Database = {
       }
       pos_stock_purchases: {
         Row: {
+          business_id: string
           added_by: string | null
           container_cost_jmd: number | null
           containers: number | null
@@ -1089,6 +1516,7 @@ export type Database = {
           unit_cost_jmd: number
         }
         Insert: {
+          business_id?: string
           added_by?: string | null
           container_cost_jmd?: number | null
           containers?: number | null
@@ -1101,6 +1529,7 @@ export type Database = {
           unit_cost_jmd: number
         }
         Update: {
+          business_id?: string
           added_by?: string | null
           container_cost_jmd?: number | null
           containers?: number | null
@@ -1142,6 +1571,7 @@ export type Database = {
       }
       pos_voids: {
         Row: {
+          business_id: string
           cost_jmd: number | null
           created_at: string
           id: string
@@ -1154,6 +1584,7 @@ export type Database = {
           voided_by: string | null
         }
         Insert: {
+          business_id?: string
           cost_jmd?: number | null
           created_at?: string
           id?: string
@@ -1166,6 +1597,7 @@ export type Database = {
           voided_by?: string | null
         }
         Update: {
+          business_id?: string
           cost_jmd?: number | null
           created_at?: string
           id?: string
@@ -1196,6 +1628,7 @@ export type Database = {
       }
       pos_tab_items: {
         Row: {
+          business_id: string
           cost_jmd: number | null
           created_at: string
           id: string
@@ -1207,6 +1640,7 @@ export type Database = {
           tab_id: string
         }
         Insert: {
+          business_id?: string
           cost_jmd?: number | null
           created_at?: string
           id?: string
@@ -1218,6 +1652,7 @@ export type Database = {
           tab_id: string
         }
         Update: {
+          business_id?: string
           cost_jmd?: number | null
           created_at?: string
           id?: string
@@ -1247,6 +1682,7 @@ export type Database = {
       }
       pos_tabs: {
         Row: {
+          business_id: string
           closed_at: string | null
           closed_by: string | null
           created_at: string
@@ -1262,6 +1698,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          business_id?: string
           closed_at?: string | null
           closed_by?: string | null
           created_at?: string
@@ -1277,6 +1714,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          business_id?: string
           closed_at?: string | null
           closed_by?: string | null
           created_at?: string
@@ -1730,7 +2168,25 @@ export type Database = {
 
       newsletter_progress: { Args:{p_actor:string;p_run?:string|null}; Returns:{run_id:string;subject:string;created_at:string;sent:number;remaining:number;uncertain:number}[] }
 
-      bar_open_tab: { Args:{p_request_id:string;p_actor:string;p_name:string;p_notes:string|null;p_regular:string|null}; Returns:string }
+      bar_open_tab: { Args:{p_request_id:string;p_actor:string;p_name:string;p_notes:string|null;p_regular:string|null;p_business?:string}; Returns:string }
+      has_business_access: { Args:{p_business:string}; Returns:boolean } | { Args:{p_business:string;p_kind:string}; Returns:boolean }
+      salon_save_service: { Args: { p_actor: string; p_business: string; p_service: string | null; p_kind: string; p_name: string; p_description: string | null; p_price: number; p_active: boolean; p_sort: number; p_reason: string | null }; Returns: string }
+      salon_record_payment: { Args: { p_request_id: string; p_actor: string; p_business: string; p_service: string; p_stylist: string; p_amount: number; p_method: string; p_note: string | null; p_full_payment: boolean }; Returns: string }
+      salon_correct_payment: { Args: { p_request_id: string; p_actor: string; p_payment: string; p_action: string; p_amount: number | null; p_method: string | null; p_reason: string }; Returns: string }
+      business_period_bounds: { Args: { p_business: string; p_period: string; p_day: string }; Returns: { period_start: string; period_end: string; first_day: string; last_day: string }[] }
+      salon_collections: { Args: { p_business: string; p_period: string; p_day: string }; Returns: { dimension: string; key: string | null; label: string; payments: number; cash_jmd: number; bank_jmd: number; collected_jmd: number; refunded_jmd: number }[] }
+      business_trading_date: { Args:{p_business:string;p_at:string}; Returns:string }
+      cash_day_figures: { Args: { p_business: string; p_date: string }; Returns: { business_id: string; trading_date: string; period_start: string; period_end: string; cash_day_id: string | null; has_float: boolean; opening_float_jmd: number; cash_sales_jmd: number; cash_tips_jmd: number; cash_added_jmd: number; expenses_jmd: number; supplies_jmd: number; owner_handover_jmd: number; other_removal_jmd: number; tips_paid_out_jmd: number; cash_removed_jmd: number; cash_refunds_jmd: number; expected_jmd: number; is_closed: boolean; count_id: string | null; counted_jmd: number | null; counted_expected_jmd: number | null; difference_jmd: number | null }[] }
+      cash_open_day: { Args: { p_request_id: string; p_actor: string; p_business: string; p_date: string; p_float: number; p_note: string | null }; Returns: string }
+      cash_correct_float: { Args: { p_actor: string; p_day: string; p_float: number; p_reason: string }; Returns: undefined }
+      cash_record_movement: { Args: { p_request_id: string; p_actor: string; p_business: string; p_date: string; p_kind: string; p_amount: number; p_reason: string }; Returns: string }
+      cash_cancel_movement: { Args: { p_actor: string; p_movement: string; p_reason: string }; Returns: undefined }
+      cash_count_day: { Args: { p_request_id: string; p_actor: string; p_business: string; p_date: string; p_counted: number; p_note: string | null }; Returns: string }
+      cash_reopen_day: { Args: { p_actor: string; p_business: string; p_date: string; p_reason: string }; Returns: undefined }
+      business_report: { Args: { p_business: string; p_period: string; p_day?: string | null }; Returns: { business_id: string; kind: string; period_start: string; period_end: string; first_day: string; last_day: string; paid_count: number; sales_jmd: number; cash_sales_jmd: number; bank_sales_jmd: number; other_sales_jmd: number; given_free_count: number; given_free_jmd: number; tips_jmd: number; refunds_jmd: number; cash_refunds_jmd: number; expenses_jmd: number; supplies_jmd: number; owner_handover_jmd: number; tips_paid_out_jmd: number; other_removal_jmd: number; cash_added_jmd: number; cost_jmd: number; game_sessions: number; unpaid_count: number; unpaid_jmd: number }[] }
+      bar_sales_payment_summary_between: { Args: { p_business: string; p_start: string | null; p_end: string | null }; Returns: { payment_method: string; tab_count: number; revenue_jmd: number }[] }
+      bar_sales_by_category_between: { Args: { p_business: string; p_start: string | null; p_end: string | null }; Returns: { category: string; qty: number; revenue_jmd: number; cost_jmd: number }[] }
+      bar_sales_top_items_between: { Args: { p_business: string; p_start: string | null; p_end: string | null; p_limit?: number }; Returns: { name: string; category: string; qty: number; revenue_jmd: number; cost_jmd: number }[] }
       bar_save_regular: { Args:{p_tab:string}; Returns:string }
 
       finalize_asset_upload: { Args: {p_upload:string;p_owner:string;p_title:string;p_notes:string|null;p_duration:number|null}; Returns:string }
@@ -1747,6 +2203,10 @@ export type Database = {
       consume_form_limit: { Args: { p_key: string; p_limit: number; p_window_seconds: number }; Returns: boolean }
       submit_artist_application: { Args: { p_data: Json }; Returns: string | null }
 
+      bar_copy_items: { Args: { p_actor: string; p_source: string; p_target: string; p_item_ids: string[] }; Returns: number }
+      bar_sales_payment_summary_for: { Args: { p_business: string; p_start: string | null }; Returns: { payment_method: string; tab_count: number; revenue_jmd: number }[] }
+      bar_sales_by_category_for: { Args: { p_business: string; p_start: string | null }; Returns: { category: string; qty: number; revenue_jmd: number; cost_jmd: number }[] }
+      bar_sales_top_items_for: { Args: { p_business: string; p_start: string | null; p_limit?: number }; Returns: { name: string; category: string; qty: number; revenue_jmd: number; cost_jmd: number }[] }
       bar_apply_operation: { Args: { p_request_id: string; p_actor: string; p_tab_id: string; p_operation: string; p_payload: Json }; Returns: undefined }
       bar_record_purchase: { Args: { p_request_id: string; p_actor: string; p_item_id: string; p_qty: number; p_unit_cost: number; p_total_cost: number; p_containers: number | null; p_container_cost: number | null; p_note: string | null }; Returns: number }
 

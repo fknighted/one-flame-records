@@ -1,5 +1,21 @@
 > Coordination: [Chief of Staff procedure](../../../Operations/SOPs/chief-of-staff-coordination.md). This project’s current documents own its facts; the root `Delegations/` ledger owns commitments.
 
+## Three businesses, stage 4 built — November 30, 2026, local only
+
+Same branch and copy, not committed, not yet independently reviewed. Cash per business: opening float, cash expenses and supplies, owner handovers, tips paid out, other cash out, cash added, and the counted closing cash, each with who and when and a database-unique request number; expected = float + cash collected + cash tips + cash added − cash removed − cash refunds, with the difference in words ("J$250 short"). Counted days lock; only the owner reopens, keeping the old count with who and why. Bars run 5 a.m. to 5 a.m., the salon midnight to midnight, in daily, Monday–Sunday weekly and monthly reports and closing; money counts by payment time. Per-business reports and a combined owner overview at `/admin/reports`. The old owner overview's tab-opened and rolling 7/30-day figures are replaced, so Flames figures will shift once (payments after midnight move to the previous evening). Stage 3 invite order fixed for salon and bar. Migration `20261130000004_cash_and_reports.sql`. Tests: `scripts/test-cash-and-days.mjs`, `scripts/local-stage4-probe.sql`. Details: `docs/architecture.md`. Not released.
+
+## Three businesses, stage 3 built — November 30, 2026, local only
+
+Same branch and copy, not committed. Petttrice Hair Care: salon staff accounts (new `staff` role plus a salon row; salon and bar access never imply each other, and the owner adds a bartender to the salon or a stylist to a bar only on purpose); owner price list for services and hairstyles; payments go service → stylist → full payment → cash or bank transfer → save, with the price pre-filled and a note when changed; repeated taps save once (unique request number); owner-only cancel or refund with who/what/why; collections by day, Monday–Sunday week and calendar month, by service and stylist, midnight Jamaica time. Stage 1 note (c) fixed: bar tables need a bar business. Migration `20261130000003_salon.sql`. Tests: `scripts/test-salon.mjs`, `scripts/local-stage3-probe.sql`. Details: `docs/architecture.md`. Not released; stage 4 not started.
+
+## Three businesses, stage 2 built — November 30, 2026, local only
+
+Same branch and copy, not committed. Each bar has its own menu rows, prices and stock; the owner copies common items from Flames at `/admin/bar/items/copy` (no stock, tabs or sales; repeat adds nothing); no Game Time at Fola in screens, server and database; game sessions check their linked tab line; owner bar pages have a bar picker; comps shown on their own line where those pages total sales. The retired gamer tables are locked in their own migration `20261130000002_gamer_tables_lock.sql`, pending a read-only live check at release. Tests: `scripts/test-bar-businesses.mjs`, `scripts/local-stage2-probe.sql`. Details: `docs/architecture.md`. Not released; stages 3–4 not started.
+
+## Three businesses, stage 1 built — November 30, 2026, local only
+
+On branch `feature/three-businesses` in `work/three-businesses`, not committed. Added the three businesses, per-person per-business bar access (server code and database rules), a business on every bar record (existing records read as Flames Lounge, nothing copied), the remembered bar with a deliberate chooser, and the business band. Current active bar staff get both bars through migration `20261129000002`; re-run its read-only count at release (expected 3). Tests: `scripts/test-business-separation.mjs`. Details: `docs/architecture.md`. Not released; stages 2–4 not started.
+
 ## Petttrice navigation repaired — November 29, 2026
 
 Frank approved publishing the link fix. Production runtime `772bb592` now connects `/haircare` → Hair care → `/haircare/styles`, with the family page brand returning home. Actual browser clicks in both directions passed; separate reviewer independently checked published destinations/content. Exact source is saved in owner GitHub and existing host deployment is READY. [Release evidence](audits/2026-11-29-haircare-navigation/report.md). No design or unrelated navigation changes.

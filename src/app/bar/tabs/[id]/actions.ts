@@ -2,15 +2,21 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/server";
-import { requireBarStaff, currentUserId } from "@/lib/auth";
+import { requireBusinessAccess } from "@/lib/business";
 import type { Json } from "@/types/supabase";
 export type ActionState = { error: string } | null;
 
+/** Access comes from the tab's own business, never from the browser or the device's choice. */
+async function requireTabAccess(tabId: string) {
+  const { data: tab } = await createServiceClient().from("pos_tabs").select("business_id").eq("id", tabId).single();
+  if (!tab) throw new Error("Tab not found");
+  return requireBusinessAccess(tab.business_id);
+}
+
 async function apply(operation: string, formData: FormData): Promise<ActionState> {
-  await requireBarStaff();
-  const actor = await currentUserId();
   const tabId = String(formData.get("tab_id") ?? "");
-  if (!actor || !tabId) return { error: "Invalid request." };
+  if (!tabId) return { error: "Invalid request." };
+  const { userId: actor, business } = await requireTabAccess(tabId);
   const requestId = String(formData.get("request_id") ?? "");
   if (!/^[a-f0-9-]{36}$/i.test(requestId)) return { error: "Refresh the page before trying again." };
   const payload: Record<string, Json> = {};
@@ -26,6 +32,11 @@ async function apply(operation: string, formData: FormData): Promise<ActionState
     const tip = Number(formData.get("tip_jmd") || 0);
     if (!Number.isSafeInteger(tip) || tip < 0 || tip > 2147483647) return { error: "Enter a whole-dollar tip." };
     payload.tip_jmd = tip;
+  }
+  if (operation === "add" && !business.allowsGaming) {
+    // No Game Time where gaming is not offered. The database refuses this too.
+    const { data: item } = await createServiceClient().from("pos_items").select("category").eq("id", String(payload.item_id ?? "")).single();
+    if (item?.category === "game_time") return { error: `Gaming is not offered at ${business.name}.` };
   }
   const { error } = await createServiceClient().rpc("bar_apply_operation", { p_request_id: requestId, p_actor: actor, p_tab_id: tabId, p_operation: operation, p_payload: payload });
   if (error) return { error: error.message };
@@ -43,7 +54,7 @@ export async function closeTab(_prev: ActionState, data: FormData): Promise<Acti
 export async function voidTab(_prev: ActionState, data: FormData): Promise<ActionState> { const result = await apply("void", data); if (result) return result; redirect("/bar"); }
 
 export async function saveTabAsRegular(tabId: string): Promise<ActionState> {
-  await requireBarStaff();
+  await requireTabAccess(tabId);
 
   const supabase = createServiceClient();
 

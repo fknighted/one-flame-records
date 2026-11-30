@@ -3,6 +3,9 @@ import { createServiceClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/supabase";
 import { formatJmd, CATEGORY_LABELS } from "@/lib/bar/pos";
 import DeleteMenuItemButton from "./DeleteMenuItemButton";
+import AdminBarPicker from "@/components/AdminBarPicker";
+import { getAdminBar } from "@/lib/business";
+import { adminBarHref, FLAMES_LOUNGE_ID } from "@/lib/business-choice";
 
 const CATEGORIES = [
   { value: "all",       label: "All" },
@@ -16,12 +19,15 @@ const CATEGORIES = [
 export default async function MenuItemsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ cat?: string }>;
+  searchParams: Promise<{ cat?: string; bar?: string }>;
 }) {
-  const { cat } = await searchParams;
+  const { cat, bar } = await searchParams;
+  const { business, bars } = await getAdminBar(bar);
   const supabase = createServiceClient();
+  const categories = CATEGORIES.filter((c) => c.value !== "game_time" || business.allowsGaming);
+  const flames = bars.find((b) => b.id === FLAMES_LOUNGE_ID);
 
-  let query = supabase.from("pos_items").select("*").order("category").order("sort_order", { nullsFirst: false }).order("name");
+  let query = supabase.from("pos_items").select("*").eq("business_id", business.id).order("category").order("sort_order", { nullsFirst: false }).order("name");
   if (cat && cat !== "all") query = query.eq("category", cat);
 
   const { data: items } = await query;
@@ -30,20 +36,29 @@ export default async function MenuItemsPage({
     <div className="space-y-8 max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="studio-label mb-1">Bar</p>
+          <p className="studio-label mb-1">{business.name}</p>
           <h1 className="studio-page-title">Menu Items</h1>
         </div>
-        <Link href="/admin/bar/items/new" className="studio-btn studio-btn-primary">
-          + Add Item
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {flames && business.id !== flames.id && (
+            <Link href={adminBarHref("/admin/bar/items/copy", business)} className="studio-btn studio-btn-secondary">
+              Copy items from {flames.name}
+            </Link>
+          )}
+          <Link href={adminBarHref("/admin/bar/items/new", business)} className="studio-btn studio-btn-primary">
+            + Add Item
+          </Link>
+        </div>
       </div>
+
+      <AdminBarPicker bars={bars} current={business} path="/admin/bar/items" />
 
       {/* Category filter */}
       <div className="flex flex-wrap gap-2">
-        {CATEGORIES.map((c) => (
+        {categories.map((c) => (
           <Link
             key={c.value}
-            href={c.value === "all" ? "/admin/bar/items" : `/admin/bar/items?cat=${c.value}`}
+            href={adminBarHref("/admin/bar/items", business, { cat: c.value === "all" ? undefined : c.value })}
             className={[
               "studio-focus inline-flex min-h-[44px] items-center px-4 text-[14px] font-semibold",
               (cat ?? "all") === c.value
@@ -59,8 +74,8 @@ export default async function MenuItemsPage({
       {!items?.length ? (
         <div className="studio-empty">
           <p className="studio-empty-body">
-            No items yet.{" "}
-            <Link href="/admin/bar/items/new" className="studio-link inline-flex min-h-[44px] items-center">
+            No items at {business.name} yet.{" "}
+            <Link href={adminBarHref("/admin/bar/items/new", business)} className="studio-link inline-flex min-h-[44px] items-center">
               Add your first menu item.
             </Link>
           </p>

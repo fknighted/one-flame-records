@@ -1,31 +1,40 @@
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
-import { requireBarStaff } from "@/lib/auth";
-import { formatJmd, jamaicaMidnight, jamaicaTime, elapsed } from "@/lib/bar/pos";
+import { requireBarAccess } from "@/lib/business";
+import { formatJmd, jamaicaTime, elapsed } from "@/lib/bar/pos";
+import { currentTradingDate, periodBounds } from "@/lib/trading-day";
 
 export default async function BarDashboardPage() {
-  await requireBarStaff();
+  const { business } = await requireBarAccess();
   const supabase = createServiceClient();
 
   // All open + away tabs — no date filter so carryover tabs appear
   const { data: openTabs } = await supabase
     .from("pos_tabs")
     .select("id, name, total_jmd, status, created_at, closed_at, notes")
+    .eq("business_id", business.id)
     .in("status", ["open", "away"])
     .order("created_at", { ascending: false });
 
-  // Today's settled tabs — use closed_at so tabs opened yesterday but paid today are included
+  // This trading day's settled tabs (5 a.m. to 5 a.m. Jamaica time), by payment
+  // time, so a tab opened earlier but paid now counts now, and a 2 a.m.
+  // payment belongs to the evening before.
+  const day = periodBounds("day", currentTradingDate(business.dayEndHour), business.dayEndHour);
   const { data: settledTabs } = await supabase
     .from("pos_tabs")
-    .select("id, name, total_jmd, status, created_at, closed_at, notes")
+    .select("id, name, total_jmd, status, payment_method, created_at, closed_at, notes")
+    .eq("business_id", business.id)
     .in("status", ["closed", "voided"])
-    .gte("closed_at", jamaicaMidnight().toISOString())
+    .gte("closed_at", day.start.toISOString())
+    .lt("closed_at", day.end.toISOString())
     .order("closed_at", { ascending: false });
 
   const closedTabs = (settledTabs ?? []).filter((t) => t.status === "closed");
+  // Comps are "given free", not sales (Frank, 29 November).
+  const paidTabs = closedTabs.filter((t) => t.payment_method !== "comp");
   const voidedTabs = (settledTabs ?? []).filter((t) => t.status === "voided");
 
-  const todayRevenue = closedTabs.reduce((sum, t) => sum + (t.total_jmd ?? 0), 0);
+  const todayRevenue = paidTabs.reduce((sum, t) => sum + (t.total_jmd ?? 0), 0);
   const openRunning  = (openTabs ?? []).reduce((sum, t) => sum + (t.total_jmd ?? 0), 0);
 
   return (
@@ -33,7 +42,7 @@ export default async function BarDashboardPage() {
 
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="studio-page-title">Bar Tabs</h1>
+        <h1 className="studio-page-title">{business.name} Tabs</h1>
         <Link href="/bar/tabs/new" className="studio-btn studio-btn-primary">
           + Open Tab
         </Link>
@@ -50,8 +59,8 @@ export default async function BarDashboardPage() {
           <p className="studio-stat-value is-money text-[32px]">{formatJmd(openRunning)}</p>
         </div>
         <div className="studio-stat">
-          <p className="studio-stat-label">Tabs Closed</p>
-          <p className="studio-stat-value text-[32px]">{closedTabs.length}</p>
+          <p className="studio-stat-label">Tabs Paid</p>
+          <p className="studio-stat-value text-[32px]">{paidTabs.length}</p>
         </div>
       </div>
 
@@ -118,7 +127,9 @@ export default async function BarDashboardPage() {
                       <td className="is-num">
                         {tab.status === "voided"
                           ? <span className="studio-chip studio-chip-neutral">voided</span>
-                          : <span className="studio-money">{formatJmd(tab.total_jmd ?? 0)}</span>}
+                          : tab.payment_method === "comp"
+                            ? <span className="text-muted">Given free {formatJmd(tab.total_jmd ?? 0)}</span>
+                            : <span className="studio-money">{formatJmd(tab.total_jmd ?? 0)}</span>}
                       </td>
                     </tr>
                   ))}

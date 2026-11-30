@@ -42,11 +42,20 @@ export default function MenuItemForm({
   action,
   initialValues = {},
   mode,
+  businessId,
+  allowsGaming = true,
+  backHref = "/admin/bar/items",
 }: {
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
   initialValues?: InitialValues;
   mode: "create" | "edit";
+  /** The bar a new item is created for (the server re-checks it). */
+  businessId?: string;
+  /** Game Time is offered only where the bar allows gaming. */
+  allowsGaming?: boolean;
+  backHref?: string;
 }) {
+  const categories = CATEGORIES.filter((c) => c.value !== "game_time" || allowsGaming || initialValues.category === "game_time");
   const [state, formAction, pending] = useActionState(action, null);
 
   // Stored values are already whole dollars — no conversion, no decimals.
@@ -56,6 +65,7 @@ export default function MenuItemForm({
   return (
     <form action={formAction} className="space-y-6">
       {initialValues.id && <input type="hidden" name="id" value={initialValues.id} />}
+      {businessId && <input type="hidden" name="business_id" value={businessId} />}
 
       {state?.error && (
         <div role="alert" className="studio-error">
@@ -86,7 +96,7 @@ export default function MenuItemForm({
             defaultValue={initialValues.category ?? "drink"}
             className={INPUT}
           >
-            {CATEGORIES.map(({ value, label }) => (
+            {categories.map(({ value, label }) => (
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
@@ -229,7 +239,7 @@ export default function MenuItemForm({
         >
           {pending ? "Saving…" : mode === "create" ? "Add Item" : "Save Changes"}
         </button>
-        <Link href="/admin/bar/items" className="studio-btn studio-btn-quiet">
+        <Link href={backHref} className="studio-btn studio-btn-quiet">
           Cancel
         </Link>
       </div>

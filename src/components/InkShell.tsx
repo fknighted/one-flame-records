@@ -5,13 +5,20 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import LogoutButton from "@/components/LogoutButton";
 import LogoMark from "@/components/LogoMark";
+import BusinessBand, { type BandBusiness } from "@/components/BusinessBand";
 
 interface Props {
   displayName: string;
   pendingApps?: number;
   isBartender?: boolean;
   children: React.ReactNode;
-  mode?: "admin" | "portal" | "bar";
+  mode?: "admin" | "portal" | "bar" | "salon";
+  /** The business this till screen is working for (bar and salon modes). */
+  business?: (BandBusiness & { allowsGaming: boolean }) | null;
+  /** Whether the person has more than one business to switch between. */
+  canSwitchBusiness?: boolean;
+  /** A link to the person's other work area (salon from the bar, or the bar from the salon), only when they have both. */
+  otherArea?: { href: string; label: string } | null;
 }
 
 type NavItem = { href: string; label: string; badge?: number };
@@ -19,7 +26,10 @@ type NavGroup = { label?: string; items: NavItem[] };
 
 const ADMIN_NAV: NavGroup[] = [
   {
-    items: [{ href: "/admin", label: "Overview" }],
+    items: [
+      { href: "/admin", label: "Overview" },
+      { href: "/admin/reports", label: "Business reports" },
+    ],
   },
   {
     label: "Catalog",
@@ -51,6 +61,16 @@ const ADMIN_NAV: NavGroup[] = [
     ],
   },
   {
+    label: "Petttrice Hair Care",
+    items: [
+      { href: "/admin/salon",          label: "Collections" },
+      { href: "/admin/salon/payments", label: "Payments" },
+      { href: "/admin/salon/services", label: "Services & Styles" },
+      { href: "/admin/salon/staff",    label: "Salon Staff" },
+      { href: "/salon",                label: "Salon till →" },
+    ],
+  },
+  {
     label: "Flames Partner",
     items: [
       { href: "/admin/partner", label: "Overview" },
@@ -76,6 +96,7 @@ const BAR_NAV: NavGroup[] = [
     items: [
       { href: "/bar",          label: "Tabs" },
       { href: "/bar/regulars", label: "Regulars" },
+      { href: "/bar/cash",     label: "Cash drawer" },
     ],
   },
   {
@@ -86,6 +107,18 @@ const BAR_NAV: NavGroup[] = [
   },
   {
     items: [{ href: "/bar/inventory", label: "Inventory" }],
+  },
+];
+
+// Salon screens: Petttrice Hair Care only. No bar products or gaming.
+const SALON_NAV: NavGroup[] = [
+  {
+    label: "Salon",
+    items: [
+      { href: "/salon",          label: "Take payment" },
+      { href: "/salon/payments", label: "Payments" },
+      { href: "/salon/cash",     label: "Cash drawer" },
+    ],
   },
 ];
 
@@ -156,23 +189,46 @@ function NavLinks({
   );
 }
 
-export default function InkShell({ displayName, pendingApps, isBartender, children, mode = "admin" }: Props) {
+/** The Petttrice name strip used in place of the One Flame mark on salon screens. */
+function SalonWordmark({ size }: { size: "small" | "large" }) {
+  return (
+    <span className={`font-poster font-black uppercase leading-none text-paper ${size === "large" ? "text-[26px] text-center" : "text-[22px]"}`}>
+      Petttrice Hair Care
+    </span>
+  );
+}
+
+export default function InkShell({ displayName, pendingApps, isBartender, children, mode = "admin", business, canSwitchBusiness, otherArea }: Props) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
   const baseGroups =
     mode === "admin" ? ADMIN_NAV :
     mode === "bar"   ? BAR_NAV   :
+    mode === "salon" ? SALON_NAV :
     PORTAL_NAV;
 
-  const groups: NavGroup[] =
-    mode === "portal" && isBartender
-      ? [...baseGroups, { items: [{ href: "/bar", label: "Bar POS →" }] }]
+  // No gaming where the business does not offer it (Fola Village Bar).
+  const barGroups: NavGroup[] =
+    mode === "bar" && business && !business.allowsGaming
+      ? baseGroups.filter((g) => g.label !== "Gaming")
       : baseGroups;
+
+  const shellGroups: NavGroup[] =
+    mode === "portal" && isBartender
+      ? [...barGroups, { items: [{ href: "/bar", label: "Bar POS →" }] }]
+      : mode === "bar" && canSwitchBusiness
+        ? [...barGroups, { items: [{ href: "/bar/business", label: "Switch business" }] }]
+        : barGroups;
+  const groups: NavGroup[] =
+    (mode === "bar" || mode === "salon") && otherArea
+      ? [...shellGroups, { items: [{ href: otherArea.href, label: otherArea.label }] }]
+      : shellGroups;
 
   const homeHref =
     mode === "admin" ? "/" :
     mode === "bar"   ? "/bar" :
+    mode === "salon" ? "/salon" :
     "/portal";
 
   // Inject pendingApps badge into Applications item
@@ -200,7 +256,7 @@ export default function InkShell({ displayName, pendingApps, isBartender, childr
         </button>
 
         <Link href={homeHref} className="studio-focus inline-flex min-h-[44px] shrink-0 items-center">
-          <LogoMark variant="horizontal" ground="black" height={40} priority />
+          {mode === "salon" ? <SalonWordmark size="small" /> : <LogoMark variant="horizontal" ground="black" height={40} priority />}
         </Link>
 
         <div className="flex items-center gap-3 sm:gap-4 min-w-0">
@@ -229,14 +285,14 @@ export default function InkShell({ displayName, pendingApps, isBartender, childr
           {/* Desktop logo */}
           <div className="hidden sm:flex justify-center px-4 mb-8">
             <Link href={homeHref} className="studio-focus">
-              <LogoMark variant="flame" ground="black" height={56} />
+              {mode === "salon" ? <SalonWordmark size="large" /> : <LogoMark variant="flame" ground="black" height={56} />}
             </Link>
           </div>
 
           {/* Mobile header inside sidebar */}
           <div className="sm:hidden flex items-center justify-between px-3 mb-6">
             <Link href={homeHref} onClick={() => setOpen(false)} className="studio-focus inline-flex min-h-[44px] items-center">
-              <LogoMark variant="horizontal" ground="black" height={36} />
+              {mode === "salon" ? <SalonWordmark size="small" /> : <LogoMark variant="horizontal" ground="black" height={36} />}
             </Link>
             <button onClick={() => setOpen(false)} className="studio-focus inline-flex items-center justify-center w-11 h-11 -mr-2 text-paper transition-colors hover:bg-raised" aria-label="Close navigation">
               <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" aria-hidden="true">
@@ -254,7 +310,13 @@ export default function InkShell({ displayName, pendingApps, isBartender, childr
         </nav>
 
         {/* Main content */}
-        <main className="flex-1 overflow-auto">{children}</main>
+        <main className="flex-1 overflow-auto">
+          {mode === "bar" && business && (
+            <BusinessBand business={business} switchHref={canSwitchBusiness ? "/bar/business" : undefined} />
+          )}
+          {mode === "salon" && business && <BusinessBand business={business} />}
+          {children}
+        </main>
       </div>
     </div>
   );

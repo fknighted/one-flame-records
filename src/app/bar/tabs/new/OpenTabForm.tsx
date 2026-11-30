@@ -7,7 +7,7 @@ import { openTab } from "./actions";
 
 type Regular = { id: string; name: string; phone: string | null; notes: string | null };
 
-export default function OpenTabForm({ regulars }: { regulars: Regular[] }) {
+export default function OpenTabForm({ regulars, businessName }: { regulars: Regular[]; businessName: string }) {
   const [state, formAction, pending] = useActionState(useRetryableAction(openTab), null);
   const [nameInput, setNameInput]     = useState("");
   const [regularId, setRegularId]     = useState<string | null>(null);
@@ -84,7 +84,7 @@ export default function OpenTabForm({ regulars }: { regulars: Regular[] }) {
         disabled={pending || !nameInput.trim()}
         className="studio-btn studio-btn-primary w-full"
       >
-        {pending ? "Opening…" : "Open Tab"}
+        {pending ? "Opening…" : `Open Tab at ${businessName}`}
       </button>
 
       {hasRegulars && (

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
 import { formatJmd, jamaicaDateTime } from "@/lib/bar/pos";
+import AdminBarPicker from "@/components/AdminBarPicker";
+import { getAdminBar } from "@/lib/business";
+import { adminBarHref } from "@/lib/business-choice";
 
 const STATUS_LABELS: Record<string, string> = {
   open:   "Open",
@@ -17,14 +20,16 @@ const PAYMENT_LABELS: Record<string, string> = {
 export default async function OrderHistoryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; bar?: string }>;
 }) {
-  const { status } = await searchParams;
+  const { status, bar } = await searchParams;
+  const { business, bars } = await getAdminBar(bar);
   const supabase = createServiceClient();
 
   let query = supabase
     .from("pos_tabs")
     .select("*")
+    .eq("business_id", business.id)
     .order("created_at", { ascending: false })
     .limit(200);
 
@@ -32,16 +37,19 @@ export default async function OrderHistoryPage({
 
   const { data: tabs } = await query;
 
-  const totalRevenue = (tabs ?? [])
-    .filter((t) => t.status === "closed")
-    .reduce((sum, t) => sum + (t.total_jmd ?? 0), 0);
+  // Comps are given free, not sales (Frank, 29 November): shown on their own line.
+  const closed = (tabs ?? []).filter((t) => t.status === "closed");
+  const totalRevenue = closed.filter((t) => t.payment_method !== "comp").reduce((sum, t) => sum + (t.total_jmd ?? 0), 0);
+  const totalComp = closed.filter((t) => t.payment_method === "comp").reduce((sum, t) => sum + (t.total_jmd ?? 0), 0);
 
   return (
     <div className="space-y-8 max-w-4xl">
       <div>
-        <p className="studio-label mb-1">Bar</p>
+        <p className="studio-label mb-1">{business.name}</p>
         <h1 className="studio-page-title">Order History</h1>
       </div>
+
+      <AdminBarPicker bars={bars} current={business} path="/admin/bar/tabs" extra={{ status }} />
 
       {/* Filter */}
       <div className="flex flex-wrap gap-2">
@@ -53,7 +61,7 @@ export default async function OrderHistoryPage({
         ].map((s) => (
           <Link
             key={s.value}
-            href={s.value === "all" ? "/admin/bar/tabs" : `/admin/bar/tabs?status=${s.value}`}
+            href={adminBarHref("/admin/bar/tabs", business, { status: s.value === "all" ? undefined : s.value })}
             className={[
               "studio-focus inline-flex min-h-[44px] items-center px-4 text-[14px] font-semibold",
               (status ?? "all") === s.value
@@ -65,9 +73,10 @@ export default async function OrderHistoryPage({
           </Link>
         ))}
 
-        {totalRevenue > 0 && (
+        {(totalRevenue > 0 || totalComp > 0) && (
           <span className="ml-auto text-[14px] text-muted self-center">
-            Total shown: <span className="studio-money">{formatJmd(totalRevenue)}</span>
+            Paid sales shown: <span className="studio-money">{formatJmd(totalRevenue)}</span>
+            {totalComp > 0 && <> · Given free (comp): {formatJmd(totalComp)}</>}
           </span>
         )}
       </div>
