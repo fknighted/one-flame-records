@@ -274,6 +274,31 @@ await db.query('SELECT cash_reopen_day($1,$2,$3,$4)', [P.owner, FLAMES, T, 'Fixt
 await db.query('SELECT cash_correct_float($1,$2,$3,$4)', [P.bart, dayId, 4800, 'Miscounted float']);
 assert.deepEqual(Object.values((await rows(`SELECT opening_float_jmd, float_corrected_by=$2 AS who, float_correction_reason FROM cash_days WHERE id=$1`, [dayId, P.bart]))[0]), [4800, true, 'Miscounted float']);
 assert.equal(await scalar(`SELECT (before->>'opening_float_jmd')||'>'||(after->>'opening_float_jmd') FROM business_change_log WHERE record_id=$1 AND action='float_corrected'`, [dayId]), '5000>4800');
+// Review fix: cancelling an entry and correcting the float take the closing
+// count's per-day lock before checking whether the day is closed, so neither can
+// slip past a count made at the same moment. One engine cannot run two sessions,
+// so this checks the lock is held inside the transaction and comes before the
+// closed-day check; scripts/local-cash-lock-probe.sh races two real sessions.
+const dayLockHeld = () => scalar(`SELECT count(*)::int FROM pg_locks WHERE locktype='advisory' AND pid=pg_backend_pid() AND granted
+ AND ((classid::bigint << 32) | objid::bigint) = hashtextextended('cash_day:' || $1 || ':' || $2, 0)`, [FLAMES, T]);
+const openEntry = await scalar('SELECT id FROM cash_movements WHERE business_id=$1 AND trading_date=$2 AND cancelled_at IS NULL LIMIT 1', [FLAMES, T]);
+assert.ok(openEntry, 'an uncancelled entry exists on the open day');
+for (const [what, sql, args] of [
+ ['cancelling an entry', 'SELECT cash_cancel_movement($1,$2,$3)', [P.bart, openEntry, 'Fixture lock check']],
+ ['correcting the float', 'SELECT cash_correct_float($1,$2,$3,$4)', [P.bart, dayId, 4700, 'Fixture lock check']],
+]) {
+ await db.exec('BEGIN');
+ assert.equal(await dayLockHeld(), 0, 'no day lock before the call');
+ await db.query(sql, args);
+ assert.equal(await dayLockHeld(), 1, `${what} takes the same per-day lock as the closing count`);
+ await db.exec('ROLLBACK');
+}
+for (const fn of ['cash_cancel_movement', 'cash_correct_float', 'cash_count_day', 'cash_record_movement']) {
+ const src = await scalar(`SELECT pg_get_functiondef('public.${fn}'::regproc)`);
+ const lock = src.indexOf("pg_advisory_xact_lock(hashtextextended('cash_day:'");
+ const check = src.search(/FROM public\.cash_counts WHERE cash_day_id = [dm]\.(id|cash_day_id) AND reopened_at IS NULL/);
+ assert.ok(lock > 0 && check > lock, `${fn} locks the day before checking for a standing count`);
+}
 // Records are never edited or deleted.
 await assert.rejects(() => db.query('UPDATE cash_movements SET amount_jmd=1 WHERE id=$1', [expense]), /cannot be edited/);
 await assert.rejects(() => db.query('DELETE FROM cash_movements WHERE id=$1', [expense]), /kept/);
@@ -283,7 +308,7 @@ await assert.rejects(() => db.query('DELETE FROM cash_days WHERE id=$1', [dayId]
 await assert.rejects(() => db.query('UPDATE cash_days SET trading_date=$2 WHERE id=$1', [dayId, '2020-01-01']), /cannot be edited/);
 await assert.rejects(() => db.query('UPDATE cash_days SET opening_float_jmd=1 WHERE id=$1', [dayId]), /who, when and why/);
 await assert.rejects(() => db.query(`INSERT INTO cash_movements(business_id,cash_day_id,trading_date,request_id,kind,amount_jmd,reason,entered_by) SELECT business_id,cash_day_id,trading_date,request_id,kind,amount_jmd,reason,entered_by FROM cash_movements WHERE id=$1`, [expense]), /cash_movements_request_id_key/, 'request numbers are unique in the database');
-console.log('PASS: a counted day refuses new entries, cancellations, a second count and float changes; only the owner can reopen it, with a reason; the old count is kept and logged; a float correction keeps before, after, who and why; cash records cannot be edited or deleted; request numbers are unique');
+console.log('PASS: a counted day refuses new entries, cancellations, a second count and float changes; only the owner can reopen it, with a reason; the old count is kept and logged; cancelling and float correction take the closing count’s per-day lock first; a float correction keeps before, after, who and why; cash records cannot be edited or deleted; request numbers are unique');
 
 // ── 6. Salon drawer: cash refunds subtracted, bank transfer and cancelled out ─
 const S = await scalar(`SELECT business_trading_date($1, now())::text`, [SALON]);

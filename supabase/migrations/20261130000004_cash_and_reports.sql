@@ -264,8 +264,12 @@ CREATE FUNCTION public.cash_correct_float(p_actor uuid, p_day uuid, p_float inte
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE d public.cash_days; changed public.cash_days; why text := btrim(COALESCE(p_reason, ''));
 BEGIN
- SELECT * INTO d FROM public.cash_days WHERE id = p_day FOR UPDATE;
+ SELECT * INTO d FROM public.cash_days WHERE id = p_day;
  IF NOT FOUND THEN RAISE EXCEPTION 'Cash day not found'; END IF;
+ -- Same per-day lock as cash_count_day, taken before the closed-day check, so a
+ -- correction and a closing count for the same day can never interleave.
+ PERFORM pg_advisory_xact_lock(hashtextextended('cash_day:' || d.business_id::text || ':' || COALESCE(d.trading_date::text, ''), 0));
+ SELECT * INTO d FROM public.cash_days WHERE id = p_day FOR UPDATE;
  PERFORM public.cash_check_actor_day(p_actor, d.business_id, d.trading_date);
  IF EXISTS (SELECT 1 FROM public.cash_counts WHERE cash_day_id = d.id AND reopened_at IS NULL) THEN
   RAISE EXCEPTION 'This day is closed. Only the owner can reopen it';
@@ -317,8 +321,12 @@ CREATE FUNCTION public.cash_cancel_movement(p_actor uuid, p_movement uuid, p_rea
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE m public.cash_movements; why text := btrim(COALESCE(p_reason, ''));
 BEGIN
- SELECT * INTO m FROM public.cash_movements WHERE id = p_movement FOR UPDATE;
+ SELECT * INTO m FROM public.cash_movements WHERE id = p_movement;
  IF NOT FOUND THEN RAISE EXCEPTION 'Cash entry not found'; END IF;
+ -- Same per-day lock as cash_count_day, taken before the closed-day check, so a
+ -- cancellation and a closing count for the same day can never interleave.
+ PERFORM pg_advisory_xact_lock(hashtextextended('cash_day:' || m.business_id::text || ':' || COALESCE(m.trading_date::text, ''), 0));
+ SELECT * INTO m FROM public.cash_movements WHERE id = p_movement FOR UPDATE;
  PERFORM public.cash_check_actor_day(p_actor, m.business_id, m.trading_date);
  IF m.cancelled_at IS NOT NULL THEN RAISE EXCEPTION 'This entry was already cancelled'; END IF;
  IF EXISTS (SELECT 1 FROM public.cash_counts WHERE cash_day_id = m.cash_day_id AND reopened_at IS NULL) THEN

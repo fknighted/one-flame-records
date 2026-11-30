@@ -425,3 +425,8 @@ Screens: `/bar/cash` and `/salon/cash` (float, cash in/out, cancel with reason, 
 Stage 3 review fix: salon and bar invitations set the `staff` role straight after the invite (only if still `artist`), so a later failure never leaves an invited account with portal access; the bar invite then writes the chosen bars and sets `bartender` last.
 
 Tests: `scripts/test-cash-and-days.mjs` (in `npm test`); real local database probe `scripts/local-stage4-probe.sql` (rolled back). `scripts/test-salon.mjs` now undoes and reapplies stage 3 on its own.
+
+Pre-release fixes (November 30, 2026, local, not yet re-reviewed):
+- `cash_cancel_movement` and `cash_correct_float` take the same per-day lock as `cash_count_day` (advisory lock on business and trading day) before checking for a standing count, so neither can change a day being closed at the same moment. Amended in the unreleased `20261130000004`. Tests: `scripts/test-cash-and-days.mjs` section 5; real two-session race probe `scripts/local-cash-lock-probe.sh` (local only; keeps made-up cash rows, reset afterwards).
+- `20261130000005_revoke_browser_truncate.sql`: removes TRUNCATE from `anon`, `authenticated` and `PUBLIC` on every public table and from postgres's future-table defaults. A read-only hosted check found the browser roles held it on 26 of 47 tables. Reading, writing, row rules and data unchanged; `service_role` keeps it. Undo restores only the future-table default. Test: `scripts/test-truncate-revoke.mjs`.
+- Set-password page wording is neutral ("finish setting up your account", "Set password & continue") because salon and bar staff land there too.

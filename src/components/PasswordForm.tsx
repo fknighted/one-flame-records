@@ -59,7 +59,7 @@ export default function PasswordForm({partnerBranding=false}:{partnerBranding?:b
           <h1 className="studio-page-title mb-3">
             {partnerBranding ? "Flames Partner" : "One Flame Records"}
           </h1>
-          <p className="text-[15px] text-muted">{partnerBranding ? "Set a password to access your savings account" : "Set a password to access your portal"}</p>
+          <p className="text-[15px] text-muted">{partnerBranding ? "Set a password to access your savings account" : "Set a password to finish setting up your account"}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -103,7 +103,7 @@ export default function PasswordForm({partnerBranding=false}:{partnerBranding?:b
             disabled={loading}
             className="studio-btn studio-btn-primary w-full"
           >
-            {loading ? "Saving…" : partnerBranding ? "Set password & view savings" : "Set Password & Enter Portal"}
+            {loading ? "Saving…" : partnerBranding ? "Set password & view savings" : "Set password & continue"}
           </button>
         </form>
       </div>
