@@ -1,5 +1,9 @@
 > Coordination: [Chief of Staff procedure](../../../Operations/SOPs/chief-of-staff-coordination.md). This project’s current documents own its facts; the root `Delegations/` ledger owns commitments.
 
+## Bars/salon acceptance review and shorter admin menu — December 2, 2026, local menu only
+
+Reviewed published three-business source `aa32910a` (current live identity independently confirmed). The full isolated test suite passes, but new-tab and bar cash forms can silently follow a bar selected in another browser tab; confirmed by actual server-action reproductions. Fola's menu and Petttrice services/staff are still unconfigured. No live records changed. Frank requested grouped admin dropdowns; the isolated menu change passed separate review, TypeScript/lint and interactive phone/tablet/desktop fixture checks. Not published. [Review, findings and limits](audits/2026-12-02-bars-salon-review/report.md); [handoff](session-handoffs/2026-12-02-bars-salon-review-and-menu.md). Build acceptance/history remains in the existing root work record.
+
 ## Three businesses, pre-release fixes — November 30, 2026, local only
 
 Cash-drawer timing fix (cancel and float correction now wait for a closing count on the same day), new migration `20261130000005_revoke_browser_truncate.sql` (browser roles can no longer empty tables), neutral set-password wording. Read-only hosted checks: 3 active bar staff; old gaming tables empty with access rules on; TRUNCATE held by browser roles on 26 of 47 tables. Next.js 16.4.1 has 7 moderate advisories fixed in 16.4.5+; upgrade not done (separate decision). Salon resend-invite not built (needs new email wording). Not committed; needs independent review before release. Details: `docs/architecture.md`, stage 4 section.

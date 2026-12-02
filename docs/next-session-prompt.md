@@ -1,5 +1,9 @@
 > Coordination: [Chief of Staff procedure](../../../Operations/SOPs/chief-of-staff-coordination.md). This project’s current documents own its facts; the root `Delegations/` ledger owns commitments.
 
+## Bars/salon acceptance review and shorter admin menu — December 2, 2026, local menu only
+
+Reviewed published three-business source `aa32910a` (current live identity independently confirmed). The full isolated test suite passes, but new-tab and bar cash forms can silently follow a bar selected in another browser tab; confirmed by actual server-action reproductions. Fola's menu and Petttrice services/staff are still unconfigured. No live records changed. Frank requested grouped admin dropdowns; the isolated menu change passed separate review, TypeScript/lint and interactive phone/tablet/desktop fixture checks. Not published. [Review, findings and limits](audits/2026-12-02-bars-salon-review/report.md); [handoff](session-handoffs/2026-12-02-bars-salon-review-and-menu.md). Build acceptance/history remains in the existing root work record.
+
 ## Flames Partner menu change live — November 29, 2026
 
 The public One Flame desktop and phone menus no longer show Flames Partner. The [direct programme page](https://www.oneflamerecords.com/flames-partner) still loads. The production release `39d7de3d` removes one entry from the shared menu. The GitHub checks passed, and Vercel confirmed the exact commit is serving the public domain.

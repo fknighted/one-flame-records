@@ -32,7 +32,7 @@ const ADMIN_NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Catalog",
+    label: "Music & artists",
     items: [
       { href: "/admin/artists", label: "Artists" },
       { href: "/admin/releases", label: "Releases" },
@@ -41,7 +41,7 @@ const ADMIN_NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Community",
+    label: "Community & email",
     items: [
       { href: "/admin/events",      label: "Events" },
       { href: "/admin/enquiries",   label: "Enquiries" },
@@ -50,7 +50,7 @@ const ADMIN_NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Bar",
+    label: "Bars",
     items: [
       { href: "/admin/bar",           label: "Overview" },
       { href: "/admin/bar/sales",     label: "Sales" },
@@ -79,7 +79,7 @@ const ADMIN_NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Onboarding",
+    label: "Applications & codes",
     items: [
       { href: "/admin/applications", label: "Applications" },
       { href: "/admin/codes", label: "Codes" },
@@ -139,52 +139,80 @@ function NavLinks({
   groups,
   pathname,
   onClose,
+  collapsible = false,
 }: {
   groups: NavGroup[];
   pathname: string;
   onClose?: () => void;
+  collapsible?: boolean;
 }) {
-  function isActive(href: string) {
-    const depth = href.split("/").filter(Boolean).length;
-    if (depth <= 1) return pathname === href;
-    return pathname === href || pathname.startsWith(href + "/");
+  const activeHref = groups.flatMap((group) => group.items)
+    .map((item) => item.href)
+    .filter((href) => {
+      const depth = href.split("/").filter(Boolean).length;
+      if (depth <= 1) return pathname === href;
+      return pathname === href || pathname.startsWith(href + "/");
+    })
+    .sort((a, b) => b.length - a.length)[0];
+  const isActive = (href: string) => href === activeHref;
+
+  function links(group: NavGroup) {
+    return (
+      <ul className="space-y-0.5">
+        {group.items.map(({ href, label, badge }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              onClick={onClose}
+              aria-current={isActive(href) ? "page" : undefined}
+              className={[
+                "studio-focus flex min-h-[44px] items-center justify-between border-l-[3px] px-3 py-2 text-[15px] transition-colors",
+                isActive(href)
+                  ? "border-paper bg-raised font-semibold text-paper"
+                  : "border-transparent text-muted hover:bg-raised hover:text-paper",
+              ].join(" ")}
+            >
+              <span>{label}</span>
+              {badge != null && badge > 0 && (
+                <span className="studio-chip studio-chip-count ml-2 shrink-0">
+                  {badge > 9 ? "9+" : badge}
+                </span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    );
   }
 
   return (
-    <div className="space-y-5">
-      {groups.map((group, gi) => (
-        <div key={gi}>
-          {group.label && (
-            <p className="studio-label px-3 mb-1.5">
-              {group.label}
-            </p>
-          )}
-          <ul className="space-y-0.5">
-            {group.items.map(({ href, label, badge }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  onClick={onClose}
-                  aria-current={isActive(href) ? "page" : undefined}
-                  className={[
-                    "studio-focus flex min-h-[44px] items-center justify-between border-l-[3px] px-3 py-2 text-[15px] transition-colors",
-                    isActive(href)
-                      ? "border-paper bg-raised font-semibold text-paper"
-                      : "border-transparent text-muted hover:bg-raised hover:text-paper",
-                  ].join(" ")}
-                >
-                  <span>{label}</span>
-                  {badge != null && badge > 0 && (
-                    <span className="studio-chip studio-chip-count ml-2 shrink-0">
-                      {badge > 9 ? "9+" : badge}
-                    </span>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+    <div className={collapsible ? "space-y-1" : "space-y-5"}>
+      {groups.map((group, gi) => {
+        if (collapsible && group.label) {
+          const active = group.items.some((item) => isActive(item.href));
+          const badge = group.items.reduce((total, item) => total + (item.badge ?? 0), 0);
+          return (
+            <details key={`${gi}:${pathname}`} name="admin-navigation" open={active} className="group">
+              <summary className="studio-focus flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-[14px] font-semibold text-paper hover:bg-raised [&::-webkit-details-marker]:hidden">
+                <span>{group.label}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  {badge > 0 && <span className="studio-chip studio-chip-count">{badge > 9 ? "9+" : badge}</span>}
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true">
+                    <path d="m4 6 4 4 4-4" />
+                  </svg>
+                </span>
+              </summary>
+              <div className="pb-2 pl-2">{links(group)}</div>
+            </details>
+          );
+        }
+        return (
+          <div key={gi}>
+            {group.label && <p className="studio-label px-3 mb-1.5">{group.label}</p>}
+            {links(group)}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -306,7 +334,7 @@ export default function InkShell({ displayName, pendingApps, isBartender, childr
             <p className="text-sm text-muted truncate">{displayName}</p>
           </div>
 
-          <NavLinks groups={resolvedGroups} pathname={pathname} onClose={() => setOpen(false)} />
+          <NavLinks groups={resolvedGroups} pathname={pathname} onClose={() => setOpen(false)} collapsible={mode === "admin"} />
         </nav>
 
         {/* Main content */}
