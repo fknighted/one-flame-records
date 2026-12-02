@@ -354,28 +354,30 @@ assert.deepEqual(rpcCalls, [], 'nothing reached the database functions'); assert
 assert.deepEqual(cookieJar, {}, 'an unassigned business cannot be remembered');
 asStaff('fola-staff', [FOLA]);
 await assert.rejects(() => sessions.endSession(null, form({ session_id: 'session-flames' })), /Forbidden/);
-assert.equal((await sessions.startSession(null, form({ duration_type: 'one_hour' })))?.error, 'Gaming is not offered at fola-village-bar.');
+assert.equal((await sessions.startSession(cookieJar.of_business_bar ?? FOLA, null, form({ duration_type: 'one_hour' })))?.error, 'Gaming is not offered at fola-village-bar.');
 assert.deepEqual(writes, [], 'no game session written at Fola');
 // The same bartender at both bars: actions use the record's own business.
 asStaff('both-staff', [FLAMES, FOLA]);
-await assert.rejects(() => newTab.openTab(null, form({ name: 'Fixture', request_id: requestId })), /redirect:\/bar\/business/, 'two bars and none chosen: sent to the chooser');
+assert.match((await newTab.openTab(FOLA, null, form({ name: 'Fixture', request_id: requestId }))).error, /selected bar has changed/, 'a submitted form with no current choice must be refreshed');
 await assert.rejects(() => chooser.chooseBarBusiness(form({ business_id: SALON })), /Forbidden/);
 await assert.rejects(() => chooser.chooseBarBusiness(form({ business_id: FOLA })), /redirect:\/bar$/);
 assert.equal(cookieJar.of_business_bar, FOLA, 'the device remembers the chosen bar');
-await assert.rejects(() => newTab.openTab(null, form({ name: 'Fixture', request_id: requestId })), /redirect:\/bar\/tabs\//);
+await assert.rejects(() => newTab.openTab(FOLA, null, form({ name: 'Fixture', request_id: requestId })), /redirect:\/bar\/tabs\//);
 assert.equal(rpcCalls.at(-1).args.p_business, FOLA, 'the new tab is opened at the remembered bar');
 assert.equal(await tabActions.addCustomItem(null, form({ tab_id: 'tab-flames', request_id: requestId, price: '100' })), null, 'a Flames tab still works while Fola is chosen');
 assert.equal(rpcCalls.at(-1).args.p_tab_id, 'tab-flames');
-assert.equal(await regulars.createRegular(null, form({ name: 'Fixture regular' })), null);
+assert.equal(await regulars.createRegular(FOLA, null, form({ name: 'Fixture regular' })), null);
 assert.equal(writes.at(-1).payload.business_id, FOLA);
-assert.equal((await sessions.startSession(null, form({ duration_type: 'one_hour' })))?.error, 'Gaming is not offered at fola-village-bar.');
+assert.equal((await sessions.startSession(cookieJar.of_business_bar ?? FOLA, null, form({ duration_type: 'one_hour' })))?.error, 'Gaming is not offered at fola-village-bar.');
 cookieJar.of_business_bar = FLAMES;
-assert.equal(await sessions.startSession(null, form({ duration_type: 'one_hour' })), null);
+assert.equal(await sessions.startSession(cookieJar.of_business_bar ?? FOLA, null, form({ duration_type: 'one_hour' })), null);
 assert.equal(writes.at(-1).payload.business_id, FLAMES);
 // A bar the person lost is ignored even if this device remembered it.
 asStaff('both-staff', [FOLA]); cookieJar.of_business_bar = FLAMES;
-assert.equal(await regulars.createRegular(null, form({ name: 'Fixture regular' })), null);
-assert.equal(writes.at(-1).payload.business_id, FOLA, 'with one bar left, that bar is used');
+await assert.rejects(() => regulars.createRegular(FLAMES, null, form({ name: 'Fixture regular' })), /Forbidden/, 'the old Flames form cannot silently fall back to Fola after access is removed');
+assert.deepEqual(writes, [], 'no regular is saved under the remaining bar from a revoked form');
+assert.equal(await regulars.createRegular(FOLA, null, form({ name: 'Fixture regular' })), null);
+assert.equal(writes.at(-1).payload.business_id, FOLA, 'a freshly bound Fola form still works with one assigned bar');
 // Owner and plain artist.
 asStaff('owner', [], 'admin'); cookieJar = {};
 await assert.rejects(() => chooser.chooseBarBusiness(form({ business_id: FOLA })), /redirect:\/bar$/);

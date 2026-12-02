@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
-import { requireBarAccess, requireBusinessAccess } from "@/lib/business";
+import { getBarFormAccess, requireBusinessAccess } from "@/lib/business";
 
 export type ActionState = { error: string } | null;
 
@@ -12,10 +12,13 @@ const DURATION_PRICE: Record<string, number> = {
 };
 
 export async function startSession(
+  businessId: string,
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
-  const { userId, business } = await requireBarAccess();
+  const access = await getBarFormAccess(businessId);
+  if ("error" in access) return access;
+  const { userId, business } = access;
   // The database refuses this too.
   if (!business.allowsGaming) return { error: `Gaming is not offered at ${business.name}.` };
 

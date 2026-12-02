@@ -2,16 +2,19 @@
 
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/server";
-import { requireBarAccess } from "@/lib/business";
+import { getBarFormAccess } from "@/lib/business";
 
 export type ActionState = { error: string } | null;
 
 export async function openTab(
+  businessId: string,
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
-  // The bar comes from this device's checked choice; the database checks access again.
-  const { userId, business } = await requireBarAccess();
+  // Keep the bar shown on this form; recheck its access and device selection.
+  const access = await getBarFormAccess(businessId);
+  if ("error" in access) return access;
+  const { userId, business } = access;
 
   const name       = (formData.get("name") as string)?.trim();
   const notes      = (formData.get("notes") as string)?.trim() || null;

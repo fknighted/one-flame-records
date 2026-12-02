@@ -395,15 +395,15 @@ assert.deepEqual([rpcCalls, writes], [[], []]);
 
 // Sessions: no gaming at Fola; fix (b) checks the linked tab line.
 cookieJar = { of_business_bar: FOLA };
-assert.equal((await sessions.startSession(null, form({ duration_type: 'one_hour' })))?.error, 'Gaming is not offered at fola-village-bar.');
+assert.equal((await sessions.startSession(cookieJar.of_business_bar, null, form({ duration_type: 'one_hour' })))?.error, 'Gaming is not offered at fola-village-bar.');
 cookieJar = { of_business_bar: FLAMES };
 for (const [line, msg] of [['22222222-2222-4222-8222-222222222222', 'That tab line was not found.'], ['33333333-3333-4333-8333-333333333333', 'Only a Game Time line can be linked to a session.'],
  ['44444444-4444-4444-8444-444444444444', 'Only a Game Time line can be linked to a session.'], [uuid(), 'That tab line was not found.'], ['not-a-uuid', 'That tab line was not found.']])
- assert.equal((await sessions.startSession(null, form({ duration_type: 'one_hour', tab_item_id: line })))?.error, msg, line);
+ assert.equal((await sessions.startSession(cookieJar.of_business_bar, null, form({ duration_type: 'one_hour', tab_item_id: line })))?.error, msg, line);
 assert.deepEqual(writes, [], 'no session written for a bad tab line');
-assert.equal(await sessions.startSession(null, form({ duration_type: 'one_hour', tab_item_id: '11111111-1111-4111-8111-111111111111' })), null);
+assert.equal(await sessions.startSession(cookieJar.of_business_bar, null, form({ duration_type: 'one_hour', tab_item_id: '11111111-1111-4111-8111-111111111111' })), null);
 assert.equal(writes.at(-1).payload.tab_item_id, '11111111-1111-4111-8111-111111111111');
-assert.equal(await sessions.startSession(null, form({ duration_type: 'half_hour' })), null, 'a session without a tab line still works');
+assert.equal(await sessions.startSession(cookieJar.of_business_bar, null, form({ duration_type: 'half_hour' })), null, 'a session without a tab line still works');
 
 // Adding Game Time to a Fola tab is refused before the database call.
 assert.equal((await tabActions.addItemToTab(null, form({ tab_id: 'tab-fola', request_id: uuid(), item_id: 'item-fola-game' })))?.error, 'Gaming is not offered at fola-village-bar.');

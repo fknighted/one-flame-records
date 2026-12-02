@@ -2,6 +2,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { requireBarAccess } from "@/lib/business";
 import { jamaicaTime } from "@/lib/bar/pos";
 import { currentTradingDate, periodBounds } from "@/lib/trading-day";
+import { startSession } from "./actions";
 import StartSessionForm from "./StartSessionForm";
 import EndSessionButton from "./EndSessionButton";
 import SessionTimer from "./SessionTimer";
@@ -158,7 +159,7 @@ export default async function SessionsPage() {
         <h2 className="studio-label mb-3">
           Start Session
         </h2>
-        <StartSessionForm />
+        <StartSessionForm action={startSession.bind(null, business.id)} />
       </section>
     </div>
   );

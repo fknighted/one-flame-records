@@ -442,7 +442,7 @@ const barToday = day.currentTradingDate(5), salonToday = day.currentTradingDate(
 const moveForm = extra => form({ request_id: id(), trading_date: barToday, kind: 'expense', amount: '400', reason: 'Fixture ice', ...extra });
 
 signIn('flames-only', 'bartender', [[FLAMES, 'bar_staff']]);
-assert.equal((await barCash.barRecordCashMovement(null, moveForm({ business_id: FOLA })))?.ok, 'Saved: Cash expense J$400.');
+assert.equal((await barCash.barRecordCashMovement(FLAMES, null, moveForm({ business_id: FOLA })))?.ok, 'Saved: Cash expense J$400.');
 assert.deepEqual([rpcCalls[0].name, rpcCalls[0].args.p_business, rpcCalls[0].args.p_actor, rpcCalls[0].args.p_amount], ['cash_record_movement', FLAMES, 'flames-only', 400], 'the business comes from the person\'s access, never the form');
 rpcCalls = [];
 for (const [extra, msg] of [
@@ -453,19 +453,19 @@ for (const [extra, msg] of [
  [{ amount: '0' }, 'Enter a positive whole-dollar amount.'],
  [{ amount: '12.50' }, 'Enter a positive whole-dollar amount.'],
  [{ reason: 'x' }, 'Give a short reason.'],
-]) assert.equal((await barCash.barRecordCashMovement(null, moveForm(extra)))?.error, msg, JSON.stringify(extra));
+]) assert.equal((await barCash.barRecordCashMovement(FLAMES, null, moveForm(extra)))?.error, msg, JSON.stringify(extra));
 assert.deepEqual(rpcCalls, [], 'refused entries never reach the database');
-assert.ok('ok' in await barCash.barRecordCashMovement(null, moveForm({ trading_date: day.previousTradingDate(barToday) })), 'staff may record for the previous trading day (a late count)');
+assert.ok('ok' in await barCash.barRecordCashMovement(FLAMES, null, moveForm({ trading_date: day.previousTradingDate(barToday) })), 'staff may record for the previous trading day (a late count)');
 records.cash_movements = [{ id: '33333333-3333-4333-8333-333333333333', business_id: FOLA }];
 rpcCalls = [];
-assert.equal((await barCash.barCancelCashMovement(null, form({ movement_id: '33333333-3333-4333-8333-333333333333', reason: 'Not mine' })))?.error, 'Cash entry not found.', 'an entry of another business is refused by its own business');
+assert.equal((await barCash.barCancelCashMovement(FLAMES, null, form({ movement_id: '33333333-3333-4333-8333-333333333333', reason: 'Not mine' })))?.error, 'Cash entry not found.', 'an entry of another business is refused by its own business');
 assert.deepEqual(rpcCalls, []);
-assert.equal((await barCash.barOpenCashDay(null, form({ request_id: id(), trading_date: barToday, amount: '5,000' })))?.ok, 'Opening float J$5,000 saved. The float is the drawer\'s starting cash, not income.');
-assert.equal((await barCash.barCountCashDay(null, form({ request_id: id(), trading_date: barToday, amount: '4000' })))?.ok, 'Count saved: J$4,000. The day is now closed.');
+assert.equal((await barCash.barOpenCashDay(FLAMES, null, form({ request_id: id(), trading_date: barToday, amount: '5,000' })))?.ok, 'Opening float J$5,000 saved. The float is the drawer\'s starting cash, not income.');
+assert.equal((await barCash.barCountCashDay(FLAMES, null, form({ request_id: id(), trading_date: barToday, amount: '4000' })))?.ok, 'Count saved: J$4,000. The day is now closed.');
 await assert.rejects(() => salonCash.salonRecordCashMovement(null, moveForm({ trading_date: salonToday })), /Forbidden/, 'a bartender cannot use the salon drawer');
 await assert.rejects(() => ownerCash.ownerReopenCashDay(null, form({ business_id: FLAMES, trading_date: barToday, reason: 'Fixture' })), /Forbidden/, 'only the owner can reopen');
 signIn('stylist', 'staff', [[SALON, 'stylist']]);
-await assert.rejects(() => barCash.barRecordCashMovement(null, moveForm()), /redirect:\/bar\/business|Forbidden/, 'a stylist cannot use a bar drawer');
+await assert.rejects(() => barCash.barRecordCashMovement(FLAMES, null, moveForm()), /redirect:\/bar\/business|Forbidden/, 'a stylist cannot use a bar drawer');
 assert.ok('ok' in await salonCash.salonRecordCashMovement(null, moveForm({ trading_date: salonToday, business_id: FLAMES })));
 assert.equal(rpcCalls.at(-1).args.p_business, SALON, 'the salon drawer is always the salon');
 await assert.rejects(() => ownerCash.ownerReopenCashDay(null, form({ business_id: SALON, trading_date: salonToday, reason: 'Fixture' })), /Forbidden/);

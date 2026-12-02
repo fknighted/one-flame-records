@@ -1,15 +1,15 @@
 "use client";
 
 import { useActionState } from "react";
-import { startSession } from "./actions";
+import type { ActionState } from "./actions";
 
 const DURATIONS = [
   { value: "half_hour", label: "½ Hour",  sublabel: "$300 JMD", minutes: 30 },
   { value: "one_hour",  label: "1 Hour",  sublabel: "$600 JMD", minutes: 60 },
 ] as const;
 
-export default function StartSessionForm() {
-  const [state, formAction, pending] = useActionState(startSession, null);
+export default function StartSessionForm({ action }: { action: (previous: ActionState, data: FormData) => Promise<ActionState> }) {
+  const [state, formAction, pending] = useActionState(action, null);
 
   return (
     <form action={formAction} className="studio-card space-y-4 max-w-sm">

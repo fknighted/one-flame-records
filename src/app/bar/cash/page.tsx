@@ -19,7 +19,7 @@ export default async function BarCashPage({ searchParams }: { searchParams: Prom
     <CashDrawer
       view={view} businessName={business.name} dayEndHour={business.dayEndHour} tradingDate={tradingDate} today={today}
       basePath="/bar/cash" salesLabel="Cash paid on tabs (Game Time included once, on the tab)"
-      actions={{ open: barOpenCashDay, move: barRecordCashMovement, cancel: barCancelCashMovement, correct: barCorrectCashFloat, count: barCountCashDay }}
+      actions={{ open: barOpenCashDay.bind(null, business.id), move: barRecordCashMovement.bind(null, business.id), cancel: barCancelCashMovement.bind(null, business.id), correct: barCorrectCashFloat.bind(null, business.id), count: barCountCashDay.bind(null, business.id) }}
     />
   );
 }

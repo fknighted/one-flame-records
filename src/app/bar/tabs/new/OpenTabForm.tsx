@@ -3,12 +3,12 @@ import { useRetryableAction } from "@/lib/retryable-action";
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { openTab } from "./actions";
+import type { ActionState } from "./actions";
 
 type Regular = { id: string; name: string; phone: string | null; notes: string | null };
 
-export default function OpenTabForm({ regulars, businessName }: { regulars: Regular[]; businessName: string }) {
-  const [state, formAction, pending] = useActionState(useRetryableAction(openTab), null);
+export default function OpenTabForm({ regulars, businessName, action }: { regulars: Regular[]; businessName: string; action: (previous: ActionState, data: FormData) => Promise<ActionState> }) {
+  const [state, formAction, pending] = useActionState(useRetryableAction(action), null);
   const [nameInput, setNameInput]     = useState("");
   const [regularId, setRegularId]     = useState<string | null>(null);
   const [hint, setHint]               = useState<string | null>(null);

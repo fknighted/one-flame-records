@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
-import { requireBarAccess, requireBusinessAccess } from "@/lib/business";
+import { getBarFormAccess, requireBusinessAccess } from "@/lib/business";
 
 export type ActionState = { error: string } | null;
 
@@ -14,10 +14,13 @@ async function requireRegularAccess(id: string) {
 }
 
 export async function createRegular(
+  businessId: string,
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
-  const { business } = await requireBarAccess();
+  const access = await getBarFormAccess(businessId);
+  if ("error" in access) return access;
+  const { business } = access;
   const name  = (formData.get("name") as string)?.trim();
   const phone = (formData.get("phone") as string)?.trim() || null;
   const notes = (formData.get("notes") as string)?.trim() || null;

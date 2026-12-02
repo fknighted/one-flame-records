@@ -1,31 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getCurrentBusiness } from "@/lib/business";
+import { getBarFormAccess } from "@/lib/business";
 import {
   cancelCashMovement, correctCashFloat, countCashDay, openCashDay, recordCashMovement, type CashActor, type CashState,
 } from "@/lib/cash-server";
 
-/**
- * Cash drawer actions for the bar screens. The business is the one this
- * person may use on this device, re-checked on every request; never taken
- * from the form.
- */
-async function actor(): Promise<CashActor> {
-  const result = await getCurrentBusiness("bar");
-  if (!result) throw new Error("Unauthorized");
-  if (!result.current) throw new Error("Forbidden");
-  return { userId: result.access.userId, isAdmin: result.access.isAdmin, business: result.current };
-}
-
-async function run(step: (a: CashActor, f: FormData) => Promise<CashState>, formData: FormData): Promise<CashState> {
-  const result = await step(await actor(), formData);
+/** Every rendered cash form is bound to its displayed bar on the server. */
+async function run(businessId: string, step: (a: CashActor, f: FormData) => Promise<CashState>, formData: FormData): Promise<CashState> {
+  const access = await getBarFormAccess(businessId);
+  if ("error" in access) return access;
+  const result = await step(access, formData);
   revalidatePath("/bar/cash");
   return result;
 }
 
-export async function barOpenCashDay(_prev: CashState, formData: FormData): Promise<CashState> { return run(openCashDay, formData); }
-export async function barRecordCashMovement(_prev: CashState, formData: FormData): Promise<CashState> { return run(recordCashMovement, formData); }
-export async function barCancelCashMovement(_prev: CashState, formData: FormData): Promise<CashState> { return run(cancelCashMovement, formData); }
-export async function barCorrectCashFloat(_prev: CashState, formData: FormData): Promise<CashState> { return run(correctCashFloat, formData); }
-export async function barCountCashDay(_prev: CashState, formData: FormData): Promise<CashState> { return run(countCashDay, formData); }
+export async function barOpenCashDay(businessId: string, _prev: CashState, formData: FormData): Promise<CashState> { return run(businessId, openCashDay, formData); }
+export async function barRecordCashMovement(businessId: string, _prev: CashState, formData: FormData): Promise<CashState> { return run(businessId, recordCashMovement, formData); }
+export async function barCancelCashMovement(businessId: string, _prev: CashState, formData: FormData): Promise<CashState> { return run(businessId, cancelCashMovement, formData); }
+export async function barCorrectCashFloat(businessId: string, _prev: CashState, formData: FormData): Promise<CashState> { return run(businessId, correctCashFloat, formData); }
+export async function barCountCashDay(businessId: string, _prev: CashState, formData: FormData): Promise<CashState> { return run(businessId, countCashDay, formData); }

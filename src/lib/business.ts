@@ -73,6 +73,28 @@ export async function requireBarAccess(): Promise<{ userId: string; business: Bu
   return { userId: result.access.userId, business: result.current, choices: result.choices };
 }
 
+/**
+ * New-record forms are bound on the server to the bar shown when rendered.
+ * A different tab may change the shared device cookie before submission.
+ * Recheck both membership and the current selection, refusing stale forms
+ * rather than silently filing a transaction at a different bar.
+ */
+export async function getBarFormAccess(businessId: unknown): Promise<
+  { userId: string; isAdmin: boolean; business: Business } | { error: string }
+> {
+  if (typeof businessId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(businessId)) {
+    return { error: "Refresh this page before saving." };
+  }
+  const result = await getCurrentBusiness("bar");
+  if (!result) throw new Error("Unauthorized");
+  const business = result.choices.find((bar) => bar.id === businessId);
+  if (!business) throw new Error("Forbidden");
+  if (result.current?.id !== business.id) {
+    return { error: "The selected bar has changed. Refresh this page before saving." };
+  }
+  return { userId: result.access.userId, isAdmin: result.access.isAdmin, business };
+}
+
 /** Remember a business on this device after checking the person may use it. */
 export async function rememberBusiness(businessId: string, kind: BusinessKind): Promise<Business> {
   const { business } = await requireBusinessAccess(businessId);

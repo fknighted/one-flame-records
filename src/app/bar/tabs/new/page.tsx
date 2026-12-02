@@ -1,5 +1,6 @@
 import { requireBarAccess } from "@/lib/business";
 import { createServiceClient } from "@/lib/supabase/server";
+import { openTab } from "./actions";
 import OpenTabForm from "./OpenTabForm";
 
 export default async function NewTabPage() {
@@ -20,7 +21,7 @@ export default async function NewTabPage() {
         <h1 className="studio-page-title">Open Tab</h1>
         <p className="text-[15px] text-muted mt-1">At {business.name}</p>
       </div>
-      <OpenTabForm regulars={regulars ?? []} businessName={business.name} />
+      <OpenTabForm regulars={regulars ?? []} businessName={business.name} action={openTab.bind(null, business.id)} />
     </div>
   );
 }

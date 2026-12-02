@@ -1,12 +1,14 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { createRegular, updateRegular, deleteRegular } from "./actions";
+import { type ActionState, updateRegular, deleteRegular } from "./actions";
 
 type Regular = { id: string; name: string; phone: string | null; notes: string | null };
 
-function AddForm() {
-  const [state, action, pending] = useActionState(createRegular, null);
+type CreateAction = (previous: ActionState, data: FormData) => Promise<ActionState>;
+
+function AddForm({ createAction }: { createAction: CreateAction }) {
+  const [state, action, pending] = useActionState(createAction, null);
   return (
     <form action={action} className="studio-card space-y-3">
       <h2 className="studio-label">Add Regular</h2>
@@ -143,10 +145,10 @@ function RegularRow({ regular }: { regular: Regular }) {
   );
 }
 
-export default function RegularsClient({ regulars }: { regulars: Regular[] }) {
+export default function RegularsClient({ regulars, createAction }: { regulars: Regular[]; createAction: CreateAction }) {
   return (
     <div className="space-y-6">
-      <AddForm />
+      <AddForm createAction={createAction} />
 
       {regulars.length === 0 ? (
         <div className="studio-empty"><p className="studio-empty-body">No regulars yet — add the first one above.</p></div>
