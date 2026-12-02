@@ -1,5 +1,9 @@
 > Coordination: [Chief of Staff procedure](../../../Operations/SOPs/chief-of-staff-coordination.md). This project’s current documents own its facts; the root `Delegations/` ledger owns commitments.
 
+## Checked bar-switch repair and menu — December 2, 2026, release authorized
+
+Frank authorized fixing the stale-bar bug and publishing it with the grouped admin menu after checks. Runtime candidate `cdf4a70b` binds the displayed bar in new-tab, regular, game and cash forms, rechecks current access/selection, and refuses stale submissions before writes. Actual original actions reproduced the wrong-bar failure; new action/page regressions, full tests, lint, production build and separate review pass. No migration, dependency, staff or financial-data change. [Repair and checks](audits/2026-12-02-bar-switch-release/report.md). Current publication identity and live-check receipt are owned by `/Users/frankknight/Claude OS/Delegations/fix-stale-bar-switching-forms-and-publish-with-the-grouped-a.md`; consult that record rather than older local-only notes below.
+
 ## Bars/salon acceptance review and shorter admin menu — December 2, 2026, local menu only
 
 Reviewed published three-business source `aa32910a` (current live identity independently confirmed). The full isolated test suite passes, but new-tab and bar cash forms can silently follow a bar selected in another browser tab; confirmed by actual server-action reproductions. Fola's menu and Petttrice services/staff are still unconfigured. No live records changed. Frank requested grouped admin dropdowns; the isolated menu change passed separate review, TypeScript/lint and interactive phone/tablet/desktop fixture checks. Not published. [Review, findings and limits](audits/2026-12-02-bars-salon-review/report.md); [handoff](session-handoffs/2026-12-02-bars-salon-review-and-menu.md). Build acceptance/history remains in the existing root work record.

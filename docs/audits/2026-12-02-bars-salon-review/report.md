@@ -1,5 +1,7 @@
 # Bars and salon acceptance review — December 2, 2026
 
+> Follow-up: the stale-bar defect below is repaired in independently checked runtime candidate `cdf4a70b`. Frank authorized publication with the menu. See [the repair report](../2026-12-02-bar-switch-release/report.md) and its linked sole work record for the current release result. This document retains the original audit evidence.
+
 ## Result
 
 The published three-business build covers the main agreed features, but it has a confirmed defect that can put new tabs and cash entries under the wrong bar after a business switch in another browser tab. Do not call business separation fully accepted until this is repaired and checked.
