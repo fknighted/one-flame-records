@@ -1,0 +1,7 @@
+{
+  "migration": "20261203000001_event_artwork.sql",
+  "columnsPresent": true,
+  "priorEventsPreserved": true,
+  "eventCount": 1,
+  "checkedAt": "2026-12-03T16:03:54.479Z"
+}

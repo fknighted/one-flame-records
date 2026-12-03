@@ -1,0 +1,16 @@
+{
+  "projectId": "prj_ZJHzVMKO0gKXpdR5GUqqVzANU5pz",
+  "teamId": "team_knKXIhmzK6VHzh7W5n8JnewI",
+  "deploymentId": "dpl_6LCnYFPpCnokTpHjRpEsS68Uqy18",
+  "readyState": "READY",
+  "target": "production",
+  "url": "one-flame-records-lmjq9ol92-fknighteds-projects.vercel.app",
+  "aliases": [
+    "www.oneflamerecords.com",
+    "one-flame-records.vercel.app",
+    "oneflamerecords.com",
+    "one-flame-records-fknighteds-projects.vercel.app"
+  ],
+  "gitCommit": "640d8d180587a0d4ac5b504db36c21c2c8792722",
+  "gitBranch": "main"
+}

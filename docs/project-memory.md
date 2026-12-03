@@ -1,3 +1,19 @@
+## Pardy’s Earthstrong event live — December 3, 2026
+
+Frank approved publication. The Lounge card now opens the event’s own page with
+all details and the final flyer, correctly Friday December4 at7PM YAAD TIME.
+Exact reviewed source is saved in GitHub; hosting and application checks passed.
+Only the additive artwork migration and existing-event time/flyer assignment were
+applied. Actual public click-through, phone/desktop, flyer hashes and separate live
+review pass. [Live event](https://www.oneflamerecords.com/events/57f85b9e-37cc-4ddd-99ba-bff803b8fc1c),
+[release proof/limits](audits/2026-12-03-event-release/report.md),
+[handoff](session-handoffs/2026-12-03-earthstrong-live.md).
+The [sole work record](../../../Delegations/show-event-artwork-and-descriptions-on-one-flame-and-create.md)
+owns the separately requested Campaign Studio Status companion. Earlier local-only
+notes below are historical. Existing dependency security findings remain unchanged.
+Do not push local authoring main/private creative history; use the reviewed clean
+release branch and current remote baseline.
+
 ## Clickable Earthstrong event — December 3, 2026, checked locally
 
 The public event name is now Pardy’s Earthstrong; the opening description matches.
