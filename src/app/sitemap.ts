@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // published_at <= now — or the sitemap advertises URLs that 404.
   const now = new Date().toISOString();
 
-  const [{ data: artists }, { data: releases }, { data: newsPosts }] = await Promise.all([
+  const [{ data: artists }, { data: releases }, { data: newsPosts }, { data: events }] = await Promise.all([
     supabase.from("artists").select("slug, updated_at").eq("status", "active"),
     supabase.from("releases").select("slug, updated_at"),
     supabase
@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .select("slug, published_at")
       .eq("is_published", true)
       .lte("published_at", now),
+    supabase.from("events").select("id, updated_at").eq("is_public", true),
   ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -58,5 +59,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...artistRoutes, ...releaseRoutes, ...newsRoutes];
+  const eventRoutes: MetadataRoute.Sitemap = (events ?? []).map((event) => ({
+    url: `${base}/events/${event.id}`,
+    lastModified: new Date(event.updated_at),
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...artistRoutes, ...releaseRoutes, ...newsRoutes, ...eventRoutes];
 }

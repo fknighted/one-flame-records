@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EVENT_TIME_ZONE } from "@/lib/events";
 import { createServiceClient } from "@/lib/supabase/server";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -13,7 +14,7 @@ const TYPE_LABELS: Record<string, string> = {
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", {
-    weekday: "short", month: "short", day: "numeric", year: "numeric",
+    timeZone: EVENT_TIME_ZONE, weekday: "short", month: "short", day: "numeric", year: "numeric",
     hour: "2-digit", minute: "2-digit",
   });
 }
@@ -45,7 +46,7 @@ export default async function EventsPage() {
               </span>
             )}
           </div>
-          <p className="text-[15px] text-muted studio-figures">{formatDate(event.event_date)}</p>
+          <p className="text-[15px] text-muted studio-figures">{formatDate(event.event_date)} · Jamaica time</p>
           {event.location !== "Flames Lounge, Montego Bay" && (
             <p className="text-[15px] text-muted mt-0.5">{event.location}</p>
           )}

@@ -430,3 +430,46 @@ Pre-release fixes (November 30, 2026, local, not yet re-reviewed):
 - `cash_cancel_movement` and `cash_correct_float` take the same per-day lock as `cash_count_day` (advisory lock on business and trading day) before checking for a standing count, so neither can change a day being closed at the same moment. Amended in the unreleased `20261130000004`. Tests: `scripts/test-cash-and-days.mjs` section 5; real two-session race probe `scripts/local-cash-lock-probe.sh` (local only; keeps made-up cash rows, reset afterwards).
 - `20261130000005_revoke_browser_truncate.sql`: removes TRUNCATE from `anon`, `authenticated` and `PUBLIC` on every public table and from postgres's future-table defaults. A read-only hosted check found the browser roles held it on 26 of 47 tables. Reading, writing, row rules and data unchanged; `service_role` keeps it. Undo restores only the future-table default. Test: `scripts/test-truncate-revoke.mjs`.
 - Set-password page wording is neutral ("finish setting up your account", "Set password & continue") because salon and bar staff land there too.
+
+
+## Event artwork and Jamaica times — December 2, 2026 (local candidate)
+
+Migration `20261203000001_event_artwork.sql` adds nullable `events.image_url` and
+`events.image_alt`. Existing rows, policies and media remain. Event artwork uses
+existing `/events/` raster assets or HTTPS Supabase public-storage raster URLs,
+validated in the server action and again before public rendering. No image uploads,
+new storage bucket, HTML descriptions or external image domains were introduced.
+The public Lounge event card now shows artwork without cropping, venue and the
+saved plain-text description. Image description is editable for screen readers.
+
+Event date inputs are Jamaica wall time, converted to an explicit UTC instant on
+save. Edit, admin list and public displays use `America/Jamaica` (UTC-5 year-round).
+No existing event dates are shifted by the schema migration. Pardy's known older
+19:00Z record requires its separate, narrowly scoped correction to 00:00Z on
+December 5 to represent December 4 at 7 PM in Jamaica; apply only with release
+permission and a current-row guard. The new app requires the artwork migration
+before deployment. Isolated tests: `node scripts/test-events.mjs`.
+
+## Public event details — December 3, 2026 (local candidate)
+
+`/events/[id]` is the stable public event URL. The Lounge event card opens this
+page; ticket links remain separate so links are never nested. The detail page
+shows the event title, full date including year, Jamaica time labelled “YAAD TIME”,
+venue, saved plain-text description and optional complete flyer. Flyer display uses
+`object-contain`; its original safe image URL is also available through “Open full
+flyer”. No event-specific title, artwork or menu is hardcoded in the page.
+
+`src/lib/public-event.ts` validates the UUID before creating a service client and
+requires both the exact ID and `is_public = true`. Page rendering and share metadata
+use this same lookup. Invalid IDs, missing rows and private events return not found;
+database errors fail rather than render partial data. The route is `force-dynamic`,
+with no static event enumeration or persistent detail cache, so a later request
+checks current public status. Public past events remain reachable. No additional
+migration is needed beyond the optional event artwork columns above.
+
+Event changes invalidate the Lounge, `/events/[id]` pages and the sitemap. The
+sitemap includes event IDs only from an explicitly public-filtered query. Tests in
+`scripts/test-event-detail.mjs` exercise the actual lookup, page and metadata with
+isolated service responses, including public-to-private transitions, safe image and
+ticket links, escaped descriptions, missing artwork, past dates, route invalidation
+and public-only sitemap selection. The test is included in `npm test`.

@@ -1199,6 +1199,8 @@ export type Database = {
           description: string | null
           end_date: string | null
           event_date: string
+          image_url: string | null
+          image_alt: string | null
           id: string
           is_public: boolean
           location: string
@@ -1212,6 +1214,8 @@ export type Database = {
           description?: string | null
           end_date?: string | null
           event_date: string
+          image_url?: string | null
+          image_alt?: string | null
           id?: string
           is_public?: boolean
           location?: string
@@ -1225,6 +1229,8 @@ export type Database = {
           description?: string | null
           end_date?: string | null
           event_date?: string
+          image_url?: string | null
+          image_alt?: string | null
           id?: string
           is_public?: boolean
           location?: string

@@ -1,3 +1,27 @@
+## Clickable Earthstrong event — December 3, 2026, checked locally
+
+The public event name is now Pardy’s Earthstrong; the opening description matches.
+Whole-card links and the dedicated event page with full details/final flyer are
+implemented and separately checked on phone/desktop. Full tests/typecheck/lint/build
+pass; existing software security warnings remain. New route/image schema not yet
+released. [Report and previews](audits/2026-12-03-event-pages/report.md);
+[continuity](session-handoffs/2026-12-03-clickable-earthstrong-event.md).
+Prepared release source excludes private creative history and unused flyer options.
+The [sole work record](../../../Delegations/show-event-artwork-and-descriptions-on-one-flame-and-create.md)
+owns current release approval and verification.
+
+## Pardy birthday event and flyer — December 2, 2026, checked locally
+
+Frank confirmed Friday December4 at7PM, Flames Lounge, admission “Buy out the bar”
+and the supplied menu. Live text event already exists. New optional event artwork,
+public descriptions and explicit Jamaica time handling plus the posting flyer are
+implemented and independently checked. Full tests/typecheck/lint/build pass;
+existing software security findings recorded, no dependencies changed. No hosted
+migration or website release. [Report and limits](audits/2026-12-02-event-artwork/report.md);
+[continuity](session-handoffs/2026-12-02-pardy-birthday-event.md).
+The sole [work record](../../../Delegations/show-event-artwork-and-descriptions-on-one-flame-and-create.md)
+owns current release status; source checkpoint local pending release authority.
+
 > Coordination: [Chief of Staff procedure](../../../Operations/SOPs/chief-of-staff-coordination.md). This project’s current documents own its facts; the root `Delegations/` ledger owns commitments.
 
 ## Checked bar-switch repair and menu — December 2, 2026, release authorized

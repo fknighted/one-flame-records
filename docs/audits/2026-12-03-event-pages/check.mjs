@@ -1,0 +1,18 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from '/Users/frankknight/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
+const dir=path.dirname(fileURLToPath(import.meta.url)),base='http://127.0.0.1:3249',id='57f85b9e-37cc-4ddd-99ba-bff803b8fc1c';
+const browser=await chromium.launch({headless:true,executablePath:'/Users/frankknight/Library/Caches/ms-playwright/chromium-1243/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing'}),page=await browser.newPage();
+const observations=[];
+for(const width of[320,390,768,1280,1440,1920]){
+ await page.setViewportSize({width,height:width<768?844:1000});await page.goto(base+'/flames-lounge');await page.evaluate(()=>document.fonts.ready);await page.getByRole('link',{name:'View Pardy’s Earthstrong details'}).click();await page.waitForURL(base+'/events/'+id);await page.evaluate(()=>document.fonts.ready);
+ const text=await page.locator('main').innerText();for(const expected of['Pardy’s Earthstrong','Friday, December 4, 2026','7:00 PM','YAAD TIME','Flames Lounge, Montego Bay','Admission: Buy out the bar.','pizza, burgers and fries, fried dumpling and steam veg, and sip.'])if(!text.toLowerCase().includes(expected.toLowerCase()))throw Error('Missing '+expected);
+ await page.locator('img').evaluate(img=>img.decode());const r=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,brokenImages:[...document.images].filter(i=>!i.complete||i.naturalWidth===0).length,title:document.title,headingSize:getComputedStyle(document.querySelector('h1')).fontSize,headingFont:getComputedStyle(document.querySelector('h1')).fontFamily,imageWidth:document.querySelector('img').naturalWidth,imageHeight:document.querySelector('img').naturalHeight}));if(r.overflow||r.brokenImages)throw Error(JSON.stringify(r));await page.screenshot({path:path.join(dir,`detail-${width}.png`),fullPage:true});observations.push({width,cardClick:true,...r});
+}
+await page.setViewportSize({width:390,height:844});await page.goto(base+'/flames-lounge');await page.keyboard.press('Tab');const focus=await page.evaluate(()=>({href:document.activeElement.getAttribute('href'),outline:getComputedStyle(document.activeElement).outlineStyle}));await page.keyboard.press('Enter');await page.waitForURL(base+'/events/'+id);observations.push({keyboard:focus,enterOpenedPage:true});
+const popupPromise=page.waitForEvent('popup');await page.getByRole('link',{name:'Open full flyer'}).click();const popup=await popupPromise;await popup.waitForLoadState('domcontentloaded');observations.push({fullFlyer:await popup.url()});await popup.close();
+await page.getByRole('link',{name:'Back to Flames Lounge'}).click();await page.waitForURL(base+'/flames-lounge#events');observations.push({backLink:true});
+await page.goto(base+'/events/'+id);await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});observations.push({enlargedTextOverflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)});
+for(const route of['invalid','00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003']){const response=await page.goto(base+'/events/'+route);const body=await page.locator('body').innerText();if(response.status()!==404||body.includes('Pardy')||body.includes('Private fixture'))throw Error('NotFound/privacy failure '+route);observations.push({route,status:response.status(),detailsHidden:true});}
+await fs.writeFile(path.join(dir,'browser-checks.json'),JSON.stringify(observations,null,2));console.log(JSON.stringify(observations));await browser.close();

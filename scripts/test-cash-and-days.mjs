@@ -73,8 +73,9 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon,authentica
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon,authenticated,service_role;`);
  return db;
 }
-async function migrate(db, { before, from } = {}) {
+async function migrate(db, { before, from, only } = {}) {
  for (const file of migrations) {
+  if (only && !file.startsWith(only)) continue;
   if (before && file >= before) continue;
   if (from && file < from) continue;
   if (file.startsWith('20260809')) await db.exec('UPDATE pos_items SET cost_cents=round(cost_cents/100.0)*100 WHERE cost_cents%100<>0');
@@ -383,7 +384,9 @@ assert.equal(await U.scalar(`SELECT count(*)::int FROM information_schema.tables
 await assert.rejects(() => U.scalar(`SELECT * FROM business_report($1,'day',NULL)`, [FLAMES]), /does not exist/);
 assert.ok(await U.scalar(`SELECT count(*) >= 0 FROM salon_collections($1,'day',current_date)`, [SALON]), 'salon reports untouched by the undo');
 assert.ok(await U.scalar(`SELECT count(*) >= 0 FROM bar_sales_payment_summary_for($1,NULL)`, [FLAMES]), 'stage 2 sales functions untouched by the undo');
-await migrate(u, { from: STAGE4 });
+// Only the cash migration was undone. Later unrelated migrations are still
+// applied and must not be applied a second time during this rollback check.
+await migrate(u, { only: STAGE4 });
 assert.equal(await U.scalar(`SELECT count(*)::int FROM cash_days`), 0, 'reapplied cleanly');
 console.log('PASS: the stage 4 undo refuses while cash records exist, otherwise removes only what stage 4 added (salon and stage 2 report functions stay); it can be applied again');
 

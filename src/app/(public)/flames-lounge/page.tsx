@@ -4,7 +4,7 @@ import LinkButton from "@/components/LinkButton";
 import LogoMark from "@/components/LogoMark";
 import SectionHeader from "@/components/SectionHeader";
 import EmptyState from "@/components/EmptyState";
-import { buttonClasses } from "@/lib/sound-system";
+import EventCard from "@/components/EventCard";
 import { createServiceClient } from "@/lib/supabase/server";
 
 // Public lounge page — cookieless service-client read filtered to is_public
@@ -132,15 +132,7 @@ const MENU = [
   },
 ];
 
-const EVENT_TYPE_LABELS: Record<string, string> = {
-  open_mic:          "Open Mic Night",
-  showcase:          "Artist Showcase",
-  dj_night:          "DJ Night",
-  listening_session: "Listening Session",
-  watch_party:       "Watch Party",
-  private_hire:      "Private Hire",
-  other:             "Event",
-};
+
 
 const EVENT_TYPES_LIST = [
   "Open Mic Nights",
@@ -158,22 +150,12 @@ export default async function FlamesLoungePage() {
   const now = new Date().toISOString();
   const { data: upcomingEvents } = await supabase
     .from("events")
-    .select("id, title, type, event_date, tickets_url")
+    .select("id, title, type, event_date, location, description, tickets_url, image_url, image_alt")
     .eq("is_public", true)
     .gte("event_date", now)
     .order("event_date", { ascending: true })
     .limit(6);
 
-  function formatEventDate(iso: string) {
-    return new Date(iso).toLocaleDateString("en-US", {
-      weekday: "long", month: "long", day: "numeric",
-    });
-  }
-  function formatEventTime(iso: string) {
-    return new Date(iso).toLocaleTimeString("en-US", {
-      hour: "numeric", minute: "2-digit", hour12: true,
-    });
-  }
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": ["EntertainmentBusiness", "FoodEstablishment"],
@@ -322,7 +304,7 @@ export default async function FlamesLoungePage() {
       </section>
 
       {/* Events */}
-      <section className="bg-black border-t-4 border-line">
+      <section id="events" className="bg-black border-t-4 border-line">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-14 sm:py-[88px]">
           <SectionHeader title="Events & programming" />
           <p className="type-body text-paper max-w-[66ch] mb-8">
@@ -331,35 +313,8 @@ export default async function FlamesLoungePage() {
           </p>
 
           {(upcomingEvents ?? []).length > 0 ? (
-            <div className="grid gap-2 max-w-3xl">
-              {(upcomingEvents ?? []).map((event) => (
-                <div
-                  key={event.id}
-                  className="bg-panel border border-line px-5 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div className="min-w-0">
-                    <p className="type-title text-paper [overflow-wrap:anywhere]">{event.title}</p>
-                    <p className="type-body-sm text-muted mt-1">
-                      {formatEventDate(event.event_date)}
-                      {" · "}
-                      {formatEventTime(event.event_date)}
-                    </p>
-                    <span className="inline-block mt-2 bg-red text-paper type-label px-2 py-1">
-                      {EVENT_TYPE_LABELS[event.type] ?? event.type}
-                    </span>
-                  </div>
-                  {event.tickets_url && (
-                    <a
-                      href={event.tickets_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={buttonClasses("outline", "black", "shrink-0")}
-                    >
-                      Get tickets
-                    </a>
-                  )}
-                </div>
-              ))}
+            <div className="grid gap-5 max-w-5xl">
+              {(upcomingEvents ?? []).map((event) => <EventCard key={event.id} event={event} />)}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">

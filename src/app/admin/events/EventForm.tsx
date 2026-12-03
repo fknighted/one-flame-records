@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import Image from "next/image";
+import { eventDatetimeLocal, isEventImageUrl } from "@/lib/events";
 import { createEvent, updateEvent, type ActionState } from "./actions";
 
 const EVENT_TYPES = [
@@ -23,18 +25,17 @@ type Event = {
   location: string;
   tickets_url: string | null;
   is_public: boolean;
+  image_url?: string | null;
+  image_alt?: string | null;
 };
 
 const INPUT = "studio-field";
 const LABEL = "studio-field-label";
 
-function toDatetimeLocal(iso: string | null): string {
-  if (!iso) return "";
-  return iso.slice(0, 16);
-}
-
 export default function EventForm({ event }: { event?: Event }) {
   const isEdit = !!event;
+  const [imageUrl, setImageUrl] = useState(event?.image_url ?? "");
+  const [imageAlt, setImageAlt] = useState(event?.image_alt ?? "");
   const action = isEdit ? updateEvent : createEvent;
   const [state, formAction, pending] = useActionState<ActionState, FormData>(action, null);
 
@@ -62,23 +63,23 @@ export default function EventForm({ event }: { event?: Event }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
-          <label htmlFor="event-event_date" className={LABEL}>Event date & time *</label>
+          <label htmlFor="event-event_date" className={LABEL}>Event date & time (Jamaica) *</label>
           <input
             id="event-event_date"
           name="event_date"
             type="datetime-local"
             required
-            defaultValue={toDatetimeLocal(event?.event_date ?? null)}
+            defaultValue={eventDatetimeLocal(event?.event_date ?? null)}
             className={INPUT}
           />
         </div>
         <div>
-          <label htmlFor="event-end_date" className={LABEL}>End time (optional)</label>
+          <label htmlFor="event-end_date" className={LABEL}>End time (Jamaica, optional)</label>
           <input
             id="event-end_date"
           name="end_date"
             type="datetime-local"
-            defaultValue={toDatetimeLocal(event?.end_date ?? null)}
+            defaultValue={eventDatetimeLocal(event?.end_date ?? null)}
             className={INPUT}
           />
         </div>
@@ -116,6 +117,24 @@ export default function EventForm({ event }: { event?: Event }) {
           placeholder="What's happening at this event…"
           className={INPUT}
         />
+      </div>
+
+      <div className="space-y-3">
+        <div>
+          <label htmlFor="event-image_url" className={LABEL}>Event image</label>
+          <input id="event-image_url" name="image_url" type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} aria-describedby="event-image-help" className={INPUT} placeholder="/events/your-image.png" />
+          <p id="event-image-help" className="studio-hint mt-2">Use an image path from /events/ or a public Supabase image link. Leave blank for no image.</p>
+        </div>
+        <div>
+          <label htmlFor="event-image_alt" className={LABEL}>Image description</label>
+          <input id="event-image_alt" name="image_alt" type="text" value={imageAlt} onChange={(e) => setImageAlt(e.target.value)} className={INPUT} placeholder="Describe the artwork for people using screen readers" />
+        </div>
+        {imageUrl.trim() && isEventImageUrl(imageUrl.trim()) && (
+          <div className="relative aspect-[4/5] w-full max-w-xs bg-black border border-line">
+            <Image src={imageUrl.trim()} alt={imageAlt.trim() || "Event artwork preview"} fill sizes="320px" className="object-contain" />
+          </div>
+        )}
+        {imageUrl.trim() && !isEventImageUrl(imageUrl.trim()) && <p className="studio-error">Use a PNG, JPG, WebP, AVIF or GIF from /events/ or public Supabase storage.</p>}
       </div>
 
       <div>

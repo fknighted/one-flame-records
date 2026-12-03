@@ -1,0 +1,99 @@
+[
+  {
+    "width": 320,
+    "cardClick": true,
+    "overflow": false,
+    "brokenImages": 0,
+    "title": "Pardy’s Earthstrong",
+    "headingSize": "36px",
+    "headingFont": "PreviewPoster, Oswald, Impact, \"Arial Narrow\", sans-serif",
+    "imageWidth": 1122,
+    "imageHeight": 1402
+  },
+  {
+    "width": 390,
+    "cardClick": true,
+    "overflow": false,
+    "brokenImages": 0,
+    "title": "Pardy’s Earthstrong",
+    "headingSize": "36px",
+    "headingFont": "PreviewPoster, Oswald, Impact, \"Arial Narrow\", sans-serif",
+    "imageWidth": 1122,
+    "imageHeight": 1402
+  },
+  {
+    "width": 768,
+    "cardClick": true,
+    "overflow": false,
+    "brokenImages": 0,
+    "title": "Pardy’s Earthstrong",
+    "headingSize": "53.76px",
+    "headingFont": "PreviewPoster, Oswald, Impact, \"Arial Narrow\", sans-serif",
+    "imageWidth": 1122,
+    "imageHeight": 1402
+  },
+  {
+    "width": 1280,
+    "cardClick": true,
+    "overflow": false,
+    "brokenImages": 0,
+    "title": "Pardy’s Earthstrong",
+    "headingSize": "64px",
+    "headingFont": "PreviewPoster, Oswald, Impact, \"Arial Narrow\", sans-serif",
+    "imageWidth": 1122,
+    "imageHeight": 1402
+  },
+  {
+    "width": 1440,
+    "cardClick": true,
+    "overflow": false,
+    "brokenImages": 0,
+    "title": "Pardy’s Earthstrong",
+    "headingSize": "64px",
+    "headingFont": "PreviewPoster, Oswald, Impact, \"Arial Narrow\", sans-serif",
+    "imageWidth": 1122,
+    "imageHeight": 1402
+  },
+  {
+    "width": 1920,
+    "cardClick": true,
+    "overflow": false,
+    "brokenImages": 0,
+    "title": "Pardy’s Earthstrong",
+    "headingSize": "64px",
+    "headingFont": "PreviewPoster, Oswald, Impact, \"Arial Narrow\", sans-serif",
+    "imageWidth": 1122,
+    "imageHeight": 1402
+  },
+  {
+    "keyboard": {
+      "href": "/events/57f85b9e-37cc-4ddd-99ba-bff803b8fc1c",
+      "outline": "solid"
+    },
+    "enterOpenedPage": true
+  },
+  {
+    "fullFlyer": "http://127.0.0.1:3249/events/pardy-earthstrong-2026.png"
+  },
+  {
+    "backLink": true
+  },
+  {
+    "enlargedTextOverflow": false
+  },
+  {
+    "route": "invalid",
+    "status": 404,
+    "detailsHidden": true
+  },
+  {
+    "route": "00000000-0000-4000-8000-000000000002",
+    "status": 404,
+    "detailsHidden": true
+  },
+  {
+    "route": "00000000-0000-4000-8000-000000000003",
+    "status": 404,
+    "detailsHidden": true
+  }
+]
