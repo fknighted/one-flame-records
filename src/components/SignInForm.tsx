@@ -6,10 +6,10 @@ import { requestPartnerPasswordReset } from "@/lib/partner/password-reset";
 import LogoMark from "@/components/LogoMark";
 import "@/app/studio.css";
 
-export default function SignInForm({partnerBranding=false}:{partnerBranding?:boolean}) {
+export default function SignInForm({partnerBranding=false, reset=false}:{partnerBranding?:boolean; reset?:boolean}) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [view, setView] = useState<"login" | "reset">("login");
+  const [view, setView] = useState<"login" | "reset">(reset ? "reset" : "login");
   const [resetSuccess, setResetSuccess] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -55,7 +55,7 @@ export default function SignInForm({partnerBranding=false}:{partnerBranding?:boo
     }
     const supabase = createClient();
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/set-password`,
+      redirectTo: `${window.location.origin}/auth/callback`,
     });
 
     setPending(false);

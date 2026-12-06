@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { createBrowserClient } from "@supabase/ssr";
+import { createPasswordSetupClient } from "@/lib/supabase/password-setup-client";
+import { passwordSetupDestination } from "@/app/auth/password-actions";
 import "@/app/studio.css";
 
-export default function PasswordForm({partnerBranding=false}:{partnerBranding?:boolean}) {
+export default function PasswordForm({partnerBranding=false, expectedUserId, accountEmail}:{partnerBranding?:boolean; expectedUserId?:string; accountEmail?:string}) {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -23,33 +24,26 @@ export default function PasswordForm({partnerBranding=false}:{partnerBranding?:b
       return;
     }
 
+    if (loading) return;
     setLoading(true);
-    const supabase = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
-
-    const { error: updateError } = await supabase.auth.updateUser({ password });
-    if (updateError) {
-      setError(updateError.message);
+    try {
+      const supabase = createPasswordSetupClient();
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user || (expectedUserId && user.id !== expectedUserId)) {
+        setError("Your setup session has ended or changed. Open a new password setup link before saving.");
+        return;
+      }
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) {
+        setError(updateError.message);
+        return;
+      }
+      window.location.href = partnerBranding ? "/flames-partner/dashboard" : await passwordSetupDestination();
+    } catch {
+      setError("Your password could not be saved. Check your connection and try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const { data: { user } } = await supabase.auth.getUser();
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role, is_bartender")
-      .eq("id", user!.id)
-      .single();
-
-    const role = profile?.role;
-    if (partnerBranding) window.location.href = "/flames-partner/dashboard";
-    else if (role === "admin") window.location.href = "/admin";
-    else if (role === "bartender" || profile?.is_bartender || role === "staff") window.location.href = role === "staff" ? "/salon" : "/bar";
-    else if (role === "partner") window.location.href = "/flames-partner/dashboard";
-    else if (role === "artist") window.location.href = "/portal";
-    else window.location.href = "/login";
   }
 
   return (
@@ -62,19 +56,24 @@ export default function PasswordForm({partnerBranding=false}:{partnerBranding?:b
           <p className="text-[15px] text-muted">{partnerBranding ? "Set a password to access your savings account" : "Set a password to finish setting up your account"}</p>
         </div>
 
+        {accountEmail && <p className="studio-hint mb-5 break-words">Setting the password for {accountEmail}</p>}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="studio-error">
+            <div role="alert" className="studio-error">
               {error}
             </div>
           )}
 
           <div>
-            <label className="studio-field-label">
+            <label htmlFor="setup-password" className="studio-field-label">
               New Password
             </label>
             <input
+              id="setup-password"
+              name="password"
               type="password"
+              autoComplete="new-password"
               required
               minLength={8}
               value={password}
@@ -85,11 +84,14 @@ export default function PasswordForm({partnerBranding=false}:{partnerBranding?:b
           </div>
 
           <div>
-            <label className="studio-field-label">
+            <label htmlFor="setup-confirm" className="studio-field-label">
               Confirm Password
             </label>
             <input
+              id="setup-confirm"
+              name="confirmPassword"
               type="password"
+              autoComplete="new-password"
               required
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}

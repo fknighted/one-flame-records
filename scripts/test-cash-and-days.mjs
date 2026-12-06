@@ -438,7 +438,7 @@ const barCash = load('src/app/bar/cash/actions.ts', common);
 const salonCash = load('src/app/salon/cash/actions.ts', common);
 const ownerCash = load('src/app/admin/reports/actions.ts', common);
 const salonOwner = load('src/app/admin/salon/actions.ts', common);
-const barStaff = load('src/app/admin/bar/staff/actions.ts', { ...common, '@/lib/email/managed': { renderManagedEmail: async () => ({}) } });
+const barStaff = load('src/app/admin/bar/staff/actions.ts', { ...common, '@/lib/email/managed': { renderManagedEmail: async () => ({}) }, '@/lib/auth/password-setup': load('src/lib/auth/password-setup.ts') });
 const form = fields => { const fd = new FormData(); for (const [k, val] of Object.entries(fields)) for (const x of [].concat(val)) fd.append(k, x); return fd; };
 const signIn = (user, role, rowsIn = []) => { signedIn = user; profile = { id: user, role, is_bartender: false }; staffRows = rowsIn.map(([bz, job]) => ({ user_id: user, business_id: bz, job, is_active: true })); rpcCalls = []; writes = []; authCalls = []; failTable = null; };
 const barToday = day.currentTradingDate(5), salonToday = day.currentTradingDate(0);

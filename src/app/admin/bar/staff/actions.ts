@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
 import { requireAdmin, currentUserId } from "@/lib/auth";
 import { renderManagedEmail } from "@/lib/email/managed";
+import { passwordSetupUrl } from "@/lib/auth/password-setup";
 
 export type ActionState = { error: string } | null;
 
@@ -107,7 +108,7 @@ export async function resendBartenderInvite(
     if (error) return { error: `Failed to generate link: ${error.message}` };
 
     const { sendEmail } = await import("@/lib/email/send");
-    const link = data.properties.action_link;
+    const link = passwordSetupUrl(process.env.NEXT_PUBLIC_SITE_URL!, data.properties.hashed_token);
     const { error: emailError } = await sendEmail({
       to: email,
       ...await renderManagedEmail("staff-invitation", {url:link}),

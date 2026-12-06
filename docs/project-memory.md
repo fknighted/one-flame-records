@@ -1,3 +1,18 @@
+## Staff password setup repair — December 6, 2026, local
+
+Frank reported setup links still reaching ordinary sign-in and requested a code
+repair. The original expired-link redirect was reproduced. Shared setup now owns
+one verification attempt, new resent staff links wait for a confirmation click,
+invalid/reused links explain replacement, and saving verifies the recipient before
+selecting their destination on the server. Actual local browser tests with a fully
+synthetic provider passed password creation/save and bar destination, plus phone/
+desktop expiry guidance. No real password, account, mailbox, email, hosted setting
+or website release changed. Initial provider-sent invitation transport is retained;
+the real user's completion and exact link rejection cause remain unverified.
+[Repair evidence](audits/2026-12-06-password-setup/report.md). Current checks, source
+checkpoint and separate release approval belong to the
+[sole work record](../../../Delegations/fix-one-flame-staff-password-setup-so-valid-links-reach-pass.md).
+
 ## Pardy’s Earthstrong event live — December 3, 2026
 
 Frank approved publication. The Lounge card now opens the event’s own page with

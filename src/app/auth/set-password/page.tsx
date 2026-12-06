@@ -1,2 +1,5 @@
-import PasswordForm from "@/components/PasswordForm";
-export default function SetPasswordPage(){return <PasswordForm />;}
+import PasswordSetup from "@/components/PasswordSetup";
+
+export default function SetPasswordPage() {
+  return <PasswordSetup allowSession />;
+}

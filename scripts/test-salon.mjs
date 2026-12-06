@@ -490,7 +490,7 @@ const business = load('src/lib/business.ts', { 'next/headers': headers, 'next/na
 const common = { 'next/cache': { revalidatePath() {} }, 'next/navigation': navigation, '@/lib/supabase/server': supabaseServer, '@/lib/business': business, '@/lib/auth': authLib, '@/lib/business-choice': choice, '@/lib/salon': salonLib };
 const salonActions = load('src/app/salon/actions.ts', common);
 const ownerActions = load('src/app/admin/salon/actions.ts', common);
-const barStaffActions = load('src/app/admin/bar/staff/actions.ts', { ...common, '@/lib/email/managed': { renderManagedEmail: async () => ({}) } });
+const barStaffActions = load('src/app/admin/bar/staff/actions.ts', { ...common, '@/lib/email/managed': { renderManagedEmail: async () => ({}) }, '@/lib/auth/password-setup': load('src/lib/auth/password-setup.ts') });
 const form = fields => { const f = new FormData(); for (const [k, v] of Object.entries(fields)) for (const x of [].concat(v)) f.append(k, x); return f; };
 const signIn = (user, role, rows = [], { bar = false } = {}) => { signedIn = user; profile = { id: user, role, is_bartender: bar }; staffRows = rows.map(([b, job]) => ({ user_id: user, business_id: b, job, is_active: true })); rpcCalls = []; writes = []; authCalls = []; };
 const SVC = '11111111-1111-4111-8111-111111111111', STY = '22222222-2222-4222-8222-222222222222';

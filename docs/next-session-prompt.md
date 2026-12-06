@@ -1,5 +1,17 @@
 > Coordination: [Chief of Staff procedure](../../../Operations/SOPs/chief-of-staff-coordination.md). This project’s current documents own its facts; the root `Delegations/` ledger owns commitments.
 
+## Staff password setup repair — December 6, 2026, local
+
+Shared password setup repair is implemented and browser-checked with a synthetic
+account: click-confirmed resent links, one verification attempt, recipient-bound
+password saving, server-chosen bar destination and clear expired/reused-link
+recovery. No real account/password/email/configuration or website release changed.
+[Evidence](audits/2026-12-06-password-setup/report.md),
+[continuity](session-handoffs/2026-12-06-password-setup.md). Current acceptance and
+separate release approval live only in the
+[work record](../../../Delegations/fix-one-flame-staff-password-setup-so-valid-links-reach-pass.md).
+Never push authoring main/private creative history; use the clean source candidate.
+
 ## Pardy’s Earthstrong event live — December 3, 2026
 
 Frank approved publication. The Lounge card now opens the event’s own page with
