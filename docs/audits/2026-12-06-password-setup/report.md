@@ -1,9 +1,39 @@
 # Password setup repair — December 6, 2026
 
-Local implementation and checks; release status belongs to the
+Implemented, independently reviewed and published December 6, 2026; acceptance belongs to the
 [sole work record](../../../../../Delegations/fix-one-flame-staff-password-setup-so-valid-links-reach-pass.md).
 No customer password, account role, mailbox, business record or hosted configuration
 is changed by this work. Private account details and working links are excluded.
+
+## Published repair
+
+Frank directly approved publication and a fresh setup link in this chat. The exact
+reviewed source `8f25eb0a65482248b0ca4957ecedfd4463daa2d0` was fast-forwarded to
+owner GitHub `main` after exact-source GitHub checks `47684933348` passed.
+Vercel production `dpl_Db33dgmcn1AwGP63YBPwDbGfAhNH` is READY and assigns the
+www and apex public domains to that exact source. No migration or provider setting
+change was needed. The safe source branch is `codex/staff-password-setup`.
+
+Actual public app/assets passed at 390 and 1440 pixels: opening the new confirmation
+page made no verification request, clicking once exposed both password fields, and
+the old expired-login address displayed recovery guidance. Provider responses were
+intercepted with an entirely synthetic account. No real link was consumed and no
+password was saved during live verification; full password saving and server role
+routing were covered by the unchanged local synthetic-provider run above.
+[Live browser receipt](live-browser-checks.json),
+[live confirmation](live-confirmation-390.png), [live form](live-password-390.png),
+[live recovery](live-expired-390.png). Phone confirmation/form screenshots were
+visually inspected. These raw local captures are excluded from public source.
+
+Independent release reviewer `/root/password_setup_review` confirmed the actual
+remote source, successful checks, READY deployment/domain assignment and all 14
+published runtime/test/package file hashes. Their own phone browser run confirmed
+zero verification requests on page load, one on click, both password fields and
+recovery on the old expired address. Their provider responses were synthetic too.
+
+A fresh protected setup link for the existing recipient was generated for private
+handoff to Frank after these checks. It was not opened, emailed or stored in notes.
+Real recipient password completion remains user-only and is not claimed.
 
 ## Reported failure and reproduction
 

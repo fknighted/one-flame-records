@@ -20,7 +20,13 @@ No real setup token/password was used or changed and no email was sent.
 [Maintained report](../audits/2026-12-06-password-setup/report.md) owns detailed checks
 and limits. The [sole work record](../../../../Delegations/fix-one-flame-staff-password-setup-so-valid-links-reach-pass.md)
 owns exact source/review, remaining acceptance and separate release authority.
-No production release or hosted configuration change was performed.
+Frank subsequently directly approved publication and a fresh protected link.
+Reviewed source `8f25eb0a65482248b0ca4957ecedfd4463daa2d0` passed exact-source
+GitHub checks and now serves www/apex through READY Vercel production
+`dpl_Db33dgmcn1AwGP63YBPwDbGfAhNH`. Actual public phone/desktop confirmation,
+new/confirm fields and expiry guidance passed with synthetic intercepted auth.
+No real password was saved and no hosted configuration/schema change was performed.
+The fresh user link is handed off privately, never stored here or consumed for tests.
 
 Owner GitHub is public. Local authoring main contains private creative history and
 must not be pushed. Preserve the clean remote baseline, use only the reviewed scoped

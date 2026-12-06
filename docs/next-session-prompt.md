@@ -1,14 +1,17 @@
 > Coordination: [Chief of Staff procedure](../../../Operations/SOPs/chief-of-staff-coordination.md). This project’s current documents own its facts; the root `Delegations/` ledger owns commitments.
 
-## Staff password setup repair — December 6, 2026, local
+## Staff password setup repair — December 6, 2026, live
 
 Shared password setup repair is implemented and browser-checked with a synthetic
 account: click-confirmed resent links, one verification attempt, recipient-bound
 password saving, server-chosen bar destination and clear expired/reused-link
-recovery. No real account/password/email/configuration or website release changed.
+recovery. Frank approved publication; exact reviewed source `8f25eb0a` now serves
+www/apex. Actual public app phone/desktop confirmation/fields/expired recovery passed
+with synthetic provider responses. No real account/password/email/configuration
+changed; recipient completion remains user-only and unverified.
 [Evidence](audits/2026-12-06-password-setup/report.md),
 [continuity](session-handoffs/2026-12-06-password-setup.md). Current acceptance and
-separate release approval live only in the
+final release acceptance live only in the
 [work record](../../../Delegations/fix-one-flame-staff-password-setup-so-valid-links-reach-pass.md).
 Never push authoring main/private creative history; use the clean source candidate.
 
