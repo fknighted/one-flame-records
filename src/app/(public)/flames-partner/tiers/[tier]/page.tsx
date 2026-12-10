@@ -87,7 +87,7 @@ export default async function TierPage({ params }: { params: Promise<{ tier: str
 
       {/* Back link */}
       <div className="px-6 pt-8 max-w-3xl mx-auto">
-        <Link href="/" className="text-sm text-muted hover:text-paper">
+        <Link href="/flames-partner" className="text-sm text-muted hover:text-paper">
           ← All tiers
         </Link>
       </div>

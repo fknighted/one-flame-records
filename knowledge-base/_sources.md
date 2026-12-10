@@ -77,7 +77,7 @@ Update 2026-10-09: all gamer features were removed from the app. `gaming-members
    to whole JMD dollars`. Internal only — no customer-facing claim depends on it, and the
    knowledge base states amounts as whole Jamaican dollars either way.
 3. **Flames Lounge gallery and logo assets are still placeholders** in the repo and read
-   "photos coming soon" live. Consistent, and stated as such.
+   say "Photos of the space are on the way" live (checked December 10, 2026). Consistent, and stated as such.
 
 ## Deliberately excluded
 
@@ -93,7 +93,7 @@ API keys, environment variables, and the internal fallback admin address hardcod
 Blunt list. Every one of these is a fact a customer will ask for and the bot currently
 has to refuse.
 
-1. **Flames Lounge opening hours.** The live page literally says "Hours coming soon."
+1. **Flames Lounge opening hours.** The live page (checked December 10, 2026) gives no opening hours at all.
    The bot cannot tell anyone when the Lounge is open. This is the single most damaging
    gap for a venue.
 2. **Flames Lounge street address.** Only "Montego Bay, Jamaica" is published. No

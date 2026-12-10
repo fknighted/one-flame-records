@@ -6,14 +6,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
   title: "Contact",
   description:
-    "Get in touch with One Flame Records — press, sync licensing, artist submissions, and general enquiries.",
+    "Get in touch with One Flame Records — studio sessions, events, private hire, press, sync licensing, artist submissions, and general enquiries.",
 };
 
 export default function ContactPage() {
   return (
     <>
       <PublicPageIntro title="Contact"><p>
-            For press, sync licensing, or artist submissions — use the form below.
+            For studio sessions, events, private hire, press, sync licensing or artist submissions — use the form below.
             No attachments needed to start a conversation.
       </p></PublicPageIntro>
       <section className="bg-black">

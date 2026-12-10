@@ -26,7 +26,7 @@ Speak the way the label writes: confident, grounded and specific. Short sentence
 
 ## Details
 
-The label's stated positioning, from its About page: Jamaican music has shaped the world's ear for sixty years and the people making it should own the results. One Flame exists as an alternative to overseas deals that take artists' catalogues. Its promise to artists is that rights stay with them — "You keep your publishing. We handle the platform."
+The label's stated positioning, from its About page: One Flame "was built around a simple idea: the people making the music should keep ownership of their work," and "Rights stay where they belong — with the artists." The About page adds that ownership, royalties and signing terms are set out in a separate written contract between each artist and the label. The homepage and the Sign with us page say: "You keep your publishing. We handle the platform."
 
 What the roster has in common, in the label's words, "is not a genre; it's a standard. The music has to mean something."
 

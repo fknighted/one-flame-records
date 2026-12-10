@@ -34,18 +34,21 @@ review_scope: November3 focused local source correction; original verified date 
 
 ## Short answer
 
-The main way to reach One Flame Records is the contact form on the website's Contact page. It asks for your name, your email address, a reason for writing, and your message. For privacy, data and newsletter matters the label publishes the email address contact at oneflamerecords dot com. No phone number is published.
+The main way to reach One Flame Records is the contact form on the website's Contact page. It asks for your name, your email address, a reason for writing, and your message. For privacy, data and newsletter matters the label publishes the email address contact at oneflamerecords dot com. No phone number is published for the label or Flames Lounge. (The site also hosts separate Petttrice Hair Care pages, which publish the salon's own phone number and street address. Those belong to the salon only; do not give them as One Flame or Flames Lounge contact details.)
 
 ## Details
 
 **The contact form.** Fields are name, email address, reason and message. Name, email and message are required. The reason list is:
 
 - General enquiry
+- Studio session
+- Event
+- Private hire
 - Press and media
 - Sync licensing
 - Artist submission
 
-The form's own note reads: "For press, sync licensing, or artist submissions — use the form below. No attachments needed to start a conversation." The form attempts to email the label team with your address as Reply-To. A successful form response is not proof of inbox arrival or a reply; an error or interrupted response can leave delivery uncertain.
+The Flames Lounge page sends people to this form for private events and showcases, the Fola Village page sends people here to ask about visiting, and the About page's "Get in touch" is for artists looking for a label. No attachments are needed to start a conversation. The form attempts to email the label team with your address as Reply-To. A successful form response is not proof of inbox arrival or a reply; an error or interrupted response can leave delivery uncertain.
 
 **Email.** The Privacy Policy and Terms of Service both give contact at oneflamerecords dot com for questions about those policies, for unsubscribing, and for requests to access, correct or delete your personal data.
 

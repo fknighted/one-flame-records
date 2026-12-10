@@ -46,7 +46,7 @@ Gaming at the Lounge is walk-in and needs no account. See [[gaming-at-flames-lou
 
 The site routes you automatically to the right area based on your account, so there is one login page for everyone.
 
-**Getting an account.** Artists can apply using a current label-issued application link; submission alone does not grant a portal login. The label reviews applications and arranges approved account access and staff invitations. Gaming accounts and memberships were removed on 9 October 2026. There is no general public sign-up, and browsing the site does not need one.
+**Getting an account.** Artists can apply using a current label-issued application link; submission alone does not grant a portal login. The label reviews applications and arranges approved account access and staff invitations. Gaming accounts and memberships were removed on 9 October 2026. There is no general public sign-up for the label, and browsing the site does not need one. Flames Partner, the separate member savings programme, has its own application and sign-in pages; send Flames Partner questions to a person rather than answering them here.
 
 **Setting a password.** Invitations and password resets both send an email containing a link. Following that link opens a page where you set your password, and you are then taken to the area your account belongs to.
 

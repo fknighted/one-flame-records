@@ -40,9 +40,9 @@ Flames Lounge is One Flame Records' creative and social space in Montego Bay, Ja
 
 ## Details
 
-The site describes the Lounge as "where artists come to record, decompress, eat well, and connect — and where the community comes to be part of something real."
+The site describes the Lounge as "Montego Bay's creative space, part of One Flame Records," bringing "outdoor recording, gaming, Jamaican food and a bar together in Montego Bay."
 
-**Outdoor recording studio.** A full professional setup in the open air — microphones, monitors and mixing — described as "all the gear, none of the four walls."
+**Outdoor recording studio.** Microphones, studio monitors and mixing equipment, set up outdoors in Montego Bay. The site asks people to bring their session idea and ask what can be arranged; it does not promise particular equipment or a booking.
 
 **Gaming lounge.** A place to switch off between sessions. Gaming is walk-in only, paid at the counter. See [[gaming-at-flames-lounge]].
 
@@ -56,15 +56,15 @@ The site describes the Lounge as "where artists come to record, decompress, eat 
 
 The site adds that beverages are available and to ask your server for the day's selection. No prices are published on the website.
 
-**Live events.** The Lounge hosts open mic nights, artist showcases, DJ nights, listening sessions, watch parties, and private hire. No dated events are currently listed on the site.
+**Live events.** The Lounge hosts open mic nights, artist showcases, DJ nights, listening sessions, watch parties, and private hire. Since December 3, 2026 the Lounge page can show upcoming dated events, and each event has its own page on the site with the full details and flyer. What is listed changes over time; only repeat an event that is currently shown on the site.
 
 **Social.** The Lounge is on Instagram and TikTok as @flamesmobay. The label itself is separate: @oneflamerecords on Instagram and YouTube.
 
-Photographs of the space are marked "photos coming soon" on the site.
+The site says photos of the space are on the way and points people to @flamesmobay on Instagram and TikTok to see the Lounge.
 
 ## Common questions
 
-**Do I need to book?** No. The site says "Walk-in welcome — no reservation needed."
+**Do I need to book?** No. The site says "Walk-in welcome, no reservation needed."
 
 **Can I hire the space for a private event or showcase?** Yes, private hire is offered. Use the contact form on the website to start that conversation — see [[contact-and-support]].
 
@@ -76,10 +76,10 @@ Hand to a human for private-hire bookings, event enquiries, catering questions, 
 
 ## Do not say
 
-- Do not give opening hours. The site says "Hours coming soon."
+- Do not give opening hours. The site does not publish any.
 - Do not give a street address, phone number, or directions. Only "Montego Bay, Jamaica" is published.
 - Do not quote food or drink prices. They are held in the venue's own till system and are not on the website.
-- Do not promise a specific event date, performer or DJ. No events are listed.
+- Do not promise an event date, performer or DJ unless that event is currently listed on the site.
 
 ## Owner-confirmed operation — October 18, 2026
 

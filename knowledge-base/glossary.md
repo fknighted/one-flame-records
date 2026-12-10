@@ -49,7 +49,7 @@ These are the words visitors and staff use around One Flame Records. Recognise t
 
 **Jerk** — the Jamaican spice and cooking style used on the chicken fritters.
 
-**Sync licensing** — permission to use a recording in film, television, advertising or another visual production. One of the four reasons on the contact form.
+**Sync licensing** — permission to use a recording in film, television, advertising or another visual production. One of the seven reasons on the contact form.
 
 **Demo** — an unfinished recording an artist sends for consideration or uploads to their portal.
 

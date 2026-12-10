@@ -42,7 +42,7 @@ Each answer below has a fuller version in its own document — follow the links 
 
 **What is Flames Lounge?** The label's creative space in Montego Bay — an outdoor recording studio, a gaming lounge, Jamaican food made fresh, and live events. Walk-ins welcome, no reservation needed. See [[flames-lounge]].
 
-**What are your opening hours?** Not published. The Flames Lounge page says "Hours coming soon." Ask the Lounge directly.
+**What are your opening hours?** Not published. The Flames Lounge page gives no opening hours. Ask the Lounge directly.
 
 **Do you have a phone number?** None is published. Use the contact form on the website. See [[contact-and-support]].
 

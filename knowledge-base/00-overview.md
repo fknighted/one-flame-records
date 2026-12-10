@@ -35,7 +35,7 @@ One Flame Records is an independent reggae and dancehall label based in Montego 
 
 ## Details
 
-The label describes itself in its own words as "an independent reggae and dancehall label rooted in the tradition of Jamaican music — artists, releases, and the culture they carry." Its tagline on the homepage is "Pressed in Montego Bay."
+The label describes itself in its own words as "an independent reggae and dancehall label out of Montego Bay, Jamaica." Its tagline on the homepage is "Pressed in Montego Bay."
 
 The public website has these areas:
 
