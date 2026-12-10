@@ -129,7 +129,8 @@ export async function updateMenuItem(
   if (error) return { error: `Failed to update item: ${error.message}` };
 
   revalidatePath("/admin/bar/items");
-  redirect(adminBarHref("/admin/bar/items", bar));
+  revalidatePath("/admin/bar/inventory");
+  redirect(adminBarHref(formData.get("return_to") === "inventory" ? "/admin/bar/inventory" : "/admin/bar/items", bar));
 }
 
 export async function deleteMenuItem(id: string): Promise<void> {

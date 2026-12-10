@@ -43,6 +43,7 @@ export default function MenuItemForm({
   initialValues = {},
   mode,
   businessId,
+  fromInventory = false,
   allowsGaming = true,
   backHref = "/admin/bar/items",
 }: {
@@ -51,6 +52,7 @@ export default function MenuItemForm({
   mode: "create" | "edit";
   /** The bar a new item is created for (the server re-checks it). */
   businessId?: string;
+  fromInventory?: boolean;
   /** Game Time is offered only where the bar allows gaming. */
   allowsGaming?: boolean;
   backHref?: string;
@@ -64,6 +66,7 @@ export default function MenuItemForm({
 
   return (
     <form action={formAction} className="space-y-6">
+      {fromInventory && <input type="hidden" name="return_to" value="inventory" />}
       {initialValues.id && <input type="hidden" name="id" value={initialValues.id} />}
       {businessId && <input type="hidden" name="business_id" value={businessId} />}
 

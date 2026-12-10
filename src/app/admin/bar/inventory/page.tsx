@@ -1,3 +1,7 @@
+import { Fragment } from "react";
+import AddStockForm from "@/components/AddStockForm";
+import MenuItemForm from "@/components/MenuItemForm";
+import { updateMenuItem } from "../items/actions";
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
 import { formatJmd, marginPct, SECTION_LABELS, SECTION_ORDER, resolveSection } from "@/lib/bar/pos";
@@ -7,12 +11,14 @@ import DeleteMenuItemButton from "@/app/admin/bar/items/DeleteMenuItemButton";
 import InventoryAddRow, { type InvRow } from "@/components/InventoryAddRow";
 import AdminBarPicker from "@/components/AdminBarPicker";
 import { getAdminBar } from "@/lib/business";
-import { adminBarHref } from "@/lib/business-choice";
+import { adminBarHref, FLAMES_LOUNGE_ID } from "@/lib/business-choice";
 
 type Item = {
   id: string;
   name: string;
   category: string;
+  description: string | null;
+  sort_order: number | null;
   price_jmd: number;
   cost_jmd: number | null;
   stock_quantity: number | null;
@@ -24,9 +30,11 @@ type Item = {
   menu_section: string | null;
 };
 
-export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ bar?: string }> }) {
-  const { bar } = await searchParams;
+export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ bar?: string; edit?: string; purchase?: string }> }) {
+  const { bar, edit, purchase } = await searchParams;
   const { business, bars } = await getAdminBar(bar);
+  const lounge = business.id === FLAMES_LOUNGE_ID;
+  const inventoryHref = adminBarHref("/admin/bar/inventory", business);
   const supabase = createServiceClient();
 
   // This bar's trading day (5 a.m. to 5 a.m. Jamaica time), by payment time.
@@ -35,7 +43,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
   const [{ data: items }, { data: todayTabs }] = await Promise.all([
     supabase
       .from("pos_items")
-      .select("id, name, category, price_jmd, cost_jmd, stock_quantity, reorder_level, is_active, bottle_group, bottle_yield, bottle_parent_id, menu_section")
+      .select("id, name, category, description, sort_order, price_jmd, cost_jmd, stock_quantity, reorder_level, is_active, bottle_group, bottle_yield, bottle_parent_id, menu_section")
       .eq("business_id", business.id)
       .order("sort_order", { ascending: true, nullsFirst: false })
       .order("name"),
@@ -90,7 +98,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
       <AdminBarPicker bars={bars} current={business} path="/admin/bar/inventory" />
 
       {/* Add stock — click a line to expand its form (same as the bar POS list) */}
-      <section className="space-y-3">
+      {!lounge && <section className="space-y-3">
         <h2 className="studio-label">Add stock</h2>
         <p className="studio-hint -mt-1">Tap an item to open its add form.</p>
         {SECTION_ORDER.filter((sec) => grouped[sec]?.some((i) => !i.bottle_parent_id)).map((sec) => {
@@ -116,7 +124,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
             </div>
           );
         })}
-      </section>
+      </section>}
 
       {/* Manage — cost, margin, set/remove, edit */}
       {SECTION_ORDER.filter((sec) => grouped[sec]?.length).map((sec) => (
@@ -146,8 +154,12 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                   const low = stock !== null && stock < threshold;
                   const isBottle = !!item.bottle_parent_id; // whole-bottle SKU: stock/cost derive from its shot parent
                   const margin = marginPct(item.price_jmd, item.cost_jmd);
+                  const editHref = lounge
+                    ? adminBarHref("/admin/bar/inventory", business, { edit: item.id }) + `#edit-${item.id}`
+                    : `/admin/bar/items/${item.id}/edit`;
                   return (
-                    <tr key={item.id} className="is-link">
+                    <Fragment key={item.id}>
+                    <tr className="is-link">
                       <td className={`font-semibold [overflow-wrap:anywhere] ${!item.is_active ? "text-muted" : ""}`}>
                         {item.name}
                         {!item.is_active && (
@@ -159,7 +171,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                         {isBottle ? (
                           <span className="text-muted text-[13px]">from shots</span>
                         ) : item.cost_jmd == null ? (
-                          <Link href={`/admin/bar/items/${item.id}/edit`} className="studio-link inline-flex min-h-[44px] items-center text-[14px]">set cost</Link>
+                          <Link href={editHref} className="studio-link inline-flex min-h-[44px] items-center text-[14px]">set cost</Link>
                         ) : (
                           <span className="studio-money text-[18px]">{formatJmd(item.cost_jmd)}</span>
                         )}
@@ -213,15 +225,29 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                       <td className="is-num">
                         <span className="inline-flex items-center gap-2">
                           <Link
-                            href={`/admin/bar/items/${item.id}/edit`}
+                            href={editHref}
                             className="studio-btn studio-btn-secondary studio-btn-sm"
                           >
                             Edit
                           </Link>
+                          {lounge && !isBottle && <Link
+                            href={adminBarHref("/admin/bar/inventory", business, { purchase: item.id }) + `#purchase-${item.id}`}
+                            className="studio-btn studio-btn-secondary studio-btn-sm"
+                          >Add stock</Link>}
                           <DeleteMenuItemButton id={item.id} name={item.name} />
                         </span>
                       </td>
                     </tr>
+                    {lounge && edit === item.id && <tr id={`edit-${item.id}`}><td colSpan={8}>
+                      <MenuItemForm mode="edit" action={updateMenuItem} fromInventory
+                        allowsGaming={business.allowsGaming} backHref={inventoryHref}
+                        initialValues={{ ...item, description: item.description ?? "", sort_order: item.sort_order ?? undefined, reorder_level: item.reorder_level ?? undefined }} />
+                    </td></tr>}
+                    {lounge && !isBottle && purchase === item.id && <tr id={`purchase-${item.id}`}><td colSpan={8}>
+                      <AddStockForm action={addStock} targets={[toRow(item)]} />
+                      <Link href={inventoryHref} className="studio-link">Close purchase form</Link>
+                    </td></tr>}
+                    </Fragment>
                   );
                 })}
               </tbody>
