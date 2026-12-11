@@ -1,3 +1,17 @@
+## Website facts update — December 10, 2026, live
+
+Frank asked (Chief chat) for every business website to be reviewed before each gets
+a customer service agent. Released `72c32b0f` on Frank's yes (Dec 10): the Contact
+intro uses Frank's approved wording naming all form reasons, the Contact search
+description lists them, the Flames Partner "All tiers" link returns to
+`/flames-partner`, and nine knowledge-base pages match the live site. Production
+deployment `dpl_HvcM7sPPD3NnTuDmAe1RmVyK5Znn` serves www/apex; the undo target was
+`dpl_Db33dgmcn1AwGP63YBPwDbGfAhNH` (Dec 6). Live checks at desktop and 390px passed.
+Open: Lounge hours, address and phone (only Frank can supply); the Next.js security
+update is a separate decision. [Release receipt](session-handoffs/2026-12-10-website-facts-release.md);
+[review handoff](session-handoffs/2026-12-10-website-facts-review.md);
+[sole work record](../../../Delegations/review-and-update-the-one-flame-public-website-facts-before.md).
+
 ## Staff password setup repair — December 6, 2026, local
 
 Frank reported setup links still reaching ordinary sign-in and requested a code

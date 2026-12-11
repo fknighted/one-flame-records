@@ -1,5 +1,12 @@
 > Coordination: [Chief of Staff procedure](../../../Operations/SOPs/chief-of-staff-coordination.md). This project’s current documents own its facts; the root `Delegations/` ledger owns commitments.
 
+## Website facts update — December 10, 2026, live
+
+Released `72c32b0f` (Contact wording and description, Flames Partner "All tiers"
+link, nine knowledge-base pages); live checks passed. Still open for Frank: Lounge
+hours, address and phone; the Next.js security update. [Receipt](session-handoffs/2026-12-10-website-facts-release.md);
+[work record](../../../Delegations/review-and-update-the-one-flame-public-website-facts-before.md).
+
 ## Staff password setup repair — December 6, 2026, local
 
 Shared password setup repair is implemented and browser-checked with a synthetic
