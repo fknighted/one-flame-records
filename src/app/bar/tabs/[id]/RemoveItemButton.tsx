@@ -1,4 +1,5 @@
 "use client";
+import LegacyStockConfirmation from "./LegacyStockConfirmation";
 import { useRetryableAction } from "@/lib/retryable-action";
 
 import { useActionState, useRef } from "react";
@@ -20,11 +21,12 @@ export default function RemoveItemButton({ tabItemId, tabId }: { tabItemId: stri
 
   return (
     <form ref={formRef} action={formAction}>
+        {state?.needsStockConfirmation && <LegacyStockConfirmation />}
       <input type="hidden" name="tab_item_id" value={tabItemId} />
       <input type="hidden" name="tab_id" value={tabId} />
       <input type="hidden" name="reason" ref={reasonRef} defaultValue="" />
       {state?.error && (
-        <span role="alert" className="studio-error text-[13px] absolute bottom-full left-0 whitespace-nowrap mb-1">
+        <span role="alert" className="studio-error text-[13px] block mb-1">
           {state.error}
         </span>
       )}

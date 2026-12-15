@@ -137,4 +137,22 @@ for(const role of ['anon','authenticated']){
  await db.exec('RESET ROLE');
 }
 console.log('PASS: Email Studio ordinary/newline subjects, stale saves, admin-only SQL, fixed test recipients/content and immutable attempts');
+// Deleting items must preserve the inventory and sale records that reference them.
+const soldItem = id(), purchasedItem = id(), parentItem = id(), bottleItem = id();
+for (const key of [soldItem, purchasedItem, parentItem, bottleItem]) {
+  await db.query("INSERT INTO pos_items(id,name,category,price_jmd) VALUES($1,'Retirement fixture','drink',100)", [key]);
+}
+await db.query('UPDATE pos_items SET bottle_parent_id=$1 WHERE id=$2', [parentItem, bottleItem]);
+await db.query('SELECT bar_record_purchase($1,$2,$3,3,50,150,NULL,NULL,NULL)', [id(),actor,purchasedItem]);
+const historyTab = await scalar("SELECT bar_open_tab($1,$2,'Inventory history',NULL,NULL)", [id(),actor]);
+await db.query("SELECT bar_apply_operation($1,$2,$3,'add',$4)", [id(),actor,historyTab,{item_id:soldItem}]);
+const removeMenuItem = (key) => db.query('DELETE FROM pos_items WHERE id=$1', [key]);
+for (const key of [purchasedItem, parentItem, soldItem]) {
+  await assert.rejects(() => removeMenuItem(key), /foreign key constraint/);
+}
+await db.query('UPDATE pos_items SET is_active=false WHERE id=$1', [purchasedItem]);
+assert.equal(await scalar('SELECT quantity_added FROM pos_stock_purchases WHERE pos_item_id=$1', [purchasedItem]), 3);
+assert.equal(await scalar('SELECT bottle_parent_id FROM pos_items WHERE id=$1', [bottleItem]), parentItem);
+await removeMenuItem(bottleItem); // unused, with no stock of its own
+console.log('PASS: used items and linked shot pools retain their history; unused items can still be deleted');
 await db.close();

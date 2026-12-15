@@ -20,19 +20,34 @@ function parseJmd(value: string | null): number | null {
   return dollars;
 }
 
-/** Admin-only absolute overwrite of stock — this is how admin lowers/removes stock. */
-export async function updateStock(formData: FormData) {
+/** Save a physical count only while the displayed inventory row is still current. */
+export async function updateStock(
+  businessId: string,
+  itemId: string,
+  displayedVersion: string,
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   await requireAdmin();
-  const id  = formData.get("id") as string;
-  const raw = formData.get("qty") as string;
-  const qty = parseInt(raw, 10);
-  if (!id || isNaN(qty) || qty < 0) return;
-  const supabase = createServiceClient();
-  await supabase
+  const raw = formData.get("qty");
+  if (typeof raw !== "string" || !/^\d+$/.test(raw) || Number(raw) > 2147483647) {
+    return { error: "Enter a whole count from 0 to 2147483647." };
+  }
+  const { data, error } = await createServiceClient()
     .from("pos_items")
-    .update({ stock_quantity: qty, updated_at: new Date().toISOString() })
-    .eq("id", id);
+    .update({ stock_quantity: Number(raw) })
+    .eq("business_id", businessId)
+    .eq("id", itemId)
+    .eq("updated_at", displayedVersion)
+    .is("bottle_parent_id", null)
+    .select("stock_quantity")
+    .maybeSingle();
+  if (error) return { error: "Could not confirm the saved count. Refresh and check the stock before trying again." };
+  if (!data) return { error: "This item changed. Refresh and check the latest count before setting it again." };
+
   revalidatePath("/admin/bar/inventory");
+  revalidatePath("/bar/inventory");
+  return { ok: `Saved count: ${data.stock_quantity}.` };
 }
 
 /** Admin add-only stock purchase (same additive flow as the bartender path). */

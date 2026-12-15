@@ -1,4 +1,5 @@
 "use client";
+import LegacyStockConfirmation from "./LegacyStockConfirmation";
 import { useRetryableAction } from "@/lib/retryable-action";
 
 import { useActionState } from "react";
@@ -23,6 +24,7 @@ export default function QuantityControls({
         <span role="alert" className="studio-error text-[13px]">{incState?.error ?? decState?.error}</span>
       )}
       <form action={decAction}>
+        {decState?.needsStockConfirmation && <LegacyStockConfirmation />}
         <input type="hidden" name="tab_item_id" value={tabItemId} />
         <input type="hidden" name="tab_id" value={tabId} />
         <button

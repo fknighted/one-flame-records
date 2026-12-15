@@ -1,4 +1,5 @@
 "use client";
+import LegacyStockConfirmation from "./LegacyStockConfirmation";
 import { useRetryableAction } from "@/lib/retryable-action";
 
 import { useActionState, useState } from "react";
@@ -31,9 +32,10 @@ export default function TabControls({ tabId, total, tabName, businessName, statu
   if (showVoid) {
     return (
       <form action={voidAction} className="space-y-3">
+        {voidState?.needsStockConfirmation && <LegacyStockConfirmation />}
         <input type="hidden" name="tab_id" value={tabId} />
         <p className="text-[15px] text-muted text-center">
-          Void this tab? No payment will be recorded. Stock will be restored and the cancellation kept in the records.
+          Void this tab? No payment will be recorded. The till will restore recorded stock deductions and save the cancellation.
         </p>
         {voidState?.error && (
           <p role="alert" className="studio-error text-center">{voidState.error}</p>

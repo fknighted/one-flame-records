@@ -22,13 +22,22 @@ export default async function BarInventoryPage() {
   const { business } = await requireBarAccess();
   const supabase = createServiceClient();
 
-  const { data: items } = await supabase
+  const { data: items, error: inventoryError } = await supabase
     .from("pos_items")
     .select("id, name, category, menu_section, stock_quantity, reorder_level, bottle_group, bottle_yield, bottle_parent_id, price_jmd")
     .eq("business_id", business.id)
     .eq("is_active", true)
     .order("sort_order", { ascending: true, nullsFirst: false })
     .order("name");
+
+  if (inventoryError || !items) {
+    return (
+      <div className="space-y-3">
+        <h1 className="studio-page-title">{business.name} inventory</h1>
+        <p role="alert" className="studio-error">Could not load the inventory. Refresh this page to try again.</p>
+      </div>
+    );
+  }
 
   // Whole-bottle SKUs draw from their shot parent's pool — you restock the
   // shots, not the bottle — so they don't get their own add row here.

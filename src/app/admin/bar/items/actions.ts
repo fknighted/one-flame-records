@@ -132,11 +132,20 @@ export async function updateMenuItem(
   redirect(adminBarHref("/admin/bar/items", bar));
 }
 
-export async function deleteMenuItem(id: string): Promise<void> {
+export async function deleteMenuItem(id: string): Promise<ActionState> {
   await requireAdmin();
   const supabase = createServiceClient();
-  await supabase.from("pos_items").delete().eq("id", id);
+  const { data, error } = await supabase.from("pos_items").delete().eq("id", id)
+    .or("stock_quantity.is.null,stock_quantity.eq.0").select("id").maybeSingle();
+  if (error?.code === "23503" || error?.code === "23001") {
+    return { error: "This item has stock history, sales, or a linked bottle. To retire it, open Edit and switch off Active." };
+  }
+  if (error) return { error: "The item could not be deleted. Refresh the inventory and try again." };
+  if (!data) return { error: "The item has stock on hand or is already gone. Refresh and check its count." };
+  revalidatePath("/admin/bar/inventory");
+  revalidatePath("/bar/inventory");
   revalidatePath("/admin/bar/items");
+  return null;
 }
 
 export type CopyState = { error: string } | { ok: string } | null;

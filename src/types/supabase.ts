@@ -1447,6 +1447,7 @@ export type Database = {
       pos_items: {
         Row: {
           business_id: string
+          sealed_bottles: number | null
           bottle_group: string | null
           bottle_parent_id: string | null
           copied_from_item_id: string | null
@@ -1467,6 +1468,7 @@ export type Database = {
         }
         Insert: {
           business_id?: string
+          sealed_bottles?: number | null
           bottle_group?: string | null
           bottle_parent_id?: string | null
           copied_from_item_id?: string | null
@@ -1487,6 +1489,7 @@ export type Database = {
         }
         Update: {
           business_id?: string
+          sealed_bottles?: number | null
           bottle_group?: string | null
           bottle_parent_id?: string | null
           copied_from_item_id?: string | null

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
 import { formatJmd, marginPct, SECTION_LABELS, SECTION_ORDER, resolveSection } from "@/lib/bar/pos";
 import { currentTradingDate, periodBounds } from "@/lib/trading-day";
-import { updateStock, addStock } from "./actions";
+import StockCountForm from "./StockCountForm";
+import { addStock } from "./actions";
 import DeleteMenuItemButton from "@/app/admin/bar/items/DeleteMenuItemButton";
 import InventoryAddRow, { type InvRow } from "@/components/InventoryAddRow";
 import AdminBarPicker from "@/components/AdminBarPicker";
@@ -16,6 +17,7 @@ type Item = {
   price_jmd: number;
   cost_jmd: number | null;
   stock_quantity: number | null;
+  updated_at: string;
   reorder_level: number | null;
   is_active: boolean;
   bottle_group: string | null;
@@ -32,10 +34,10 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
   // This bar's trading day (5 a.m. to 5 a.m. Jamaica time), by payment time.
   const today = periodBounds("day", currentTradingDate(business.dayEndHour), business.dayEndHour);
 
-  const [{ data: items }, { data: todayTabs }] = await Promise.all([
+  const [{ data: items, error: inventoryError }, { data: todayTabs, error: tabsError }] = await Promise.all([
     supabase
       .from("pos_items")
-      .select("id, name, category, price_jmd, cost_jmd, stock_quantity, reorder_level, is_active, bottle_group, bottle_yield, bottle_parent_id, menu_section")
+      .select("id, name, category, price_jmd, cost_jmd, stock_quantity, updated_at, reorder_level, is_active, bottle_group, bottle_yield, bottle_parent_id, menu_section")
       .eq("business_id", business.id)
       .order("sort_order", { ascending: true, nullsFirst: false })
       .order("name"),
@@ -48,14 +50,25 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
       .lt("closed_at", today.end.toISOString()),
   ]);
 
+  if (inventoryError || !items) {
+    return (
+      <div className="space-y-3">
+        <h1 className="studio-page-title">{business.name} inventory</h1>
+        <p role="alert" className="studio-error">Could not load the inventory. Refresh this page to try again.</p>
+      </div>
+    );
+  }
+
   // Settled-today count per item (closed tabs only)
   const todayTabIds = (todayTabs ?? []).map((t) => t.id);
   const soldMap: Record<string, number> = {};
-  if (todayTabIds.length > 0) {
-    const { data: soldItems } = await supabase
+  let salesUnavailable = Boolean(tabsError || !todayTabs);
+  if (!salesUnavailable && todayTabIds.length > 0) {
+    const { data: soldItems, error: soldError } = await supabase
       .from("pos_tab_items")
       .select("pos_item_id, quantity")
       .in("tab_id", todayTabIds);
+    salesUnavailable = Boolean(soldError || !soldItems);
     for (const li of soldItems ?? []) {
       if (li.pos_item_id) soldMap[li.pos_item_id] = (soldMap[li.pos_item_id] ?? 0) + (li.quantity ?? 1);
     }
@@ -118,6 +131,10 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
         })}
       </section>
 
+      {salesUnavailable && (
+        <p role="alert" className="studio-error">Could not load the Sold Today figures. Refresh this page to try again.</p>
+      )}
+
       {/* Manage — cost, margin, set/remove, edit */}
       {SECTION_ORDER.filter((sec) => grouped[sec]?.length).map((sec) => (
         <section key={sec} className="space-y-3">
@@ -172,7 +189,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                         )}
                       </td>
                       <td className="hidden md:table-cell is-num studio-figures text-muted">
-                        {settledToday > 0 ? settledToday : "—"}
+                        {salesUnavailable ? "Unavailable" : settledToday > 0 ? settledToday : "—"}
                       </td>
                       <td className="is-num">
                         {isBottle ? (
@@ -190,24 +207,8 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                         {isBottle ? (
                           <div className="text-right text-muted text-[13px] pr-2">—</div>
                         ) : (
-                        <form action={updateStock} className="flex gap-2 justify-end items-center">
-                          <input type="hidden" name="id" value={item.id} />
-                          <input
-                            type="number"
-                            name="qty"
-                            min="0"
-                            defaultValue={stock ?? ""}
-                            placeholder="—"
-                            aria-label={`Stock count for ${item.name}`}
-                            className="studio-field w-20 text-right"
-                          />
-                          <button
-                            type="submit"
-                            className="studio-btn studio-btn-secondary studio-btn-sm"
-                          >
-                            Set
-                          </button>
-                        </form>
+                        <StockCountForm businessId={business.id} itemId={item.id} name={item.name}
+                          stock={stock} version={item.updated_at} />
                         )}
                       </td>
                       <td className="is-num">

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/server";
 import { requireBusinessAccess } from "@/lib/business";
 import type { Json } from "@/types/supabase";
-export type ActionState = { error: string } | null;
+export type ActionState = { error: string; needsStockConfirmation?: boolean } | null;
 
 /** Access comes from the tab's own business, never from the browser or the device's choice. */
 async function requireTabAccess(tabId: string) {
@@ -23,6 +23,9 @@ async function apply(operation: string, formData: FormData): Promise<ActionState
   for (const key of ["item_id", "tab_item_id", "reason", "name", "payment_method"]) {
     const value = formData.get(key); if (typeof value === "string") payload[key] = value;
   }
+  if (formData.get("confirm_legacy_stock") === "yes" && ["remove", "decrement", "void"].includes(operation)) {
+    payload.confirm_legacy_stock = true;
+  }
   if (operation === "custom") {
     const price = Number(formData.get("price"));
     if (!Number.isSafeInteger(price) || price <= 0 || price > 2147483647) return { error: "Enter a positive whole-dollar amount." };
@@ -39,7 +42,7 @@ async function apply(operation: string, formData: FormData): Promise<ActionState
     if (item?.category === "game_time") return { error: `Gaming is not offered at ${business.name}.` };
   }
   const { error } = await createServiceClient().rpc("bar_apply_operation", { p_request_id: requestId, p_actor: actor, p_tab_id: tabId, p_operation: operation, p_payload: payload });
-  if (error) return { error: error.message };
+  if (error) return { error: error.message, needsStockConfirmation: error.code === "P0L01" };
   revalidatePath(`/bar/tabs/${tabId}`); revalidatePath("/bar"); revalidatePath("/admin/bar", "layout");
   return null;
 }
